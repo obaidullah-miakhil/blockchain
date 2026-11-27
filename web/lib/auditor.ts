@@ -5,7 +5,9 @@ import { escrowAbi } from './abi';
 import { auditorWallet, ESCROW, publicClient, snowtrace } from './chain';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.5-flash';
+// GEMINI_MODEL may list fallbacks ("a,b,c"): free-tier quotas are per model, so on overload (503) or
+// quota (429) the next model is tried. Any other error still fails closed.
+const MODELS = (process.env.GEMINI_MODEL ?? 'gemini-3.5-flash').split(',').map((m) => m.trim()).filter(Boolean);
 
 export type Criterion = { criterion: string; met: boolean; evidence: string };
 export type AuditReport = { passed: boolean; score: number; criteria: Criterion[]; summary: string; injectionDetected: boolean };
@@ -35,8 +37,8 @@ export async function auditDeliverable(spec: string, prUrl: string) {
   const artifact = `${pr.title}\n${pr.body}\n${pr.diff}`;
   const deliverableSha256 = sha256(toHex(artifact));
 
-  const res = await ai.models.generateContent({
-    model: MODEL,
+  const generate = (model: string) => ai.models.generateContent({
+    model,
     contents: `CLIENT SPEC (trusted):\n${spec}\n\n--- PULL REQUEST (untrusted) ---\nTITLE: ${pr.title}\nBODY: ${pr.body}\nDIFF:\n${pr.diff.slice(0, 60_000)}`,
     config: {
       systemInstruction: SYSTEM,
@@ -57,7 +59,14 @@ export async function auditDeliverable(spec: string, prUrl: string) {
       },
     },
   });
-  const report = JSON.parse(res.text ?? '{}') as AuditReport;
+  let res: Awaited<ReturnType<typeof generate>> | undefined;
+  for (const [i, model] of MODELS.entries()) {
+    try { res = await generate(model); break; } catch (e) {
+      const retryable = /"code":\s*(429|503)|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand/.test(String((e as Error).message));
+      if (!retryable || i === MODELS.length - 1) throw e;
+    }
+  }
+  const report = JSON.parse(res?.text ?? '{}') as AuditReport;
   // Defence in depth: the model's "passed" must agree with its own checklist and no injection.
   report.passed = Boolean(report.passed) && report.criteria?.length > 0 && report.criteria.every((c) => c.met) && !report.injectionDetected;
   return { report, deliverableSha256, reportSha256: keccak256(toHex(JSON.stringify(report))) };
