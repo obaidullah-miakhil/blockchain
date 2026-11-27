@@ -51,7 +51,7 @@ export function OpsPanel() {
             </li>
           ))}
         </ul>
-        {h && <p className="mt-2 text-[11px] text-zinc-500">Checked {new Date(h.at).toLocaleTimeString()} · also available as JSON at /api/health</p>}
+        {h && <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">Checked {new Date(h.at).toLocaleTimeString()} · also available as JSON at /api/health</p>}
       </div>
     </section>
   );

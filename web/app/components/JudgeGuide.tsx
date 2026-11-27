@@ -26,16 +26,16 @@ export function JudgeGuide() {
     );
   }
   return (
-    <section className="mx-auto mt-4 w-full max-w-7xl px-4">
-      <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-950/40">
-        <div className="mb-3 flex items-baseline gap-3">
+    <section className="mx-auto mt-3 w-full max-w-7xl px-4">
+      <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-700 dark:bg-emerald-950/40">
+        <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="text-base font-bold">Try it in 90 seconds</h2>
           <span className="text-xs text-zinc-600 dark:text-zinc-400">Avalanche Fuji testnet · test USDC only · works on your phone</span>
-          <button onClick={() => hide(true)} className="ml-auto text-xs text-zinc-500 underline">Hide</button>
+          <button onClick={() => hide(true)} className="ml-auto text-xs text-zinc-600 underline dark:text-zinc-400">Hide</button>
         </div>
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="rounded-xl bg-white p-3 text-sm dark:bg-zinc-900">
+            <li key={s.t} className="rounded-xl bg-white p-2.5 text-sm dark:bg-zinc-900">
               <div className="font-semibold"><span className="mr-1 text-emerald-600">{i + 1}.</span>{s.t}</div>
               <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{s.d}</p>
             </li>

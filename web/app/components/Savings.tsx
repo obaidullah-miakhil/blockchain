@@ -61,20 +61,27 @@ export function Savings() {
                   className={`border-t border-zinc-100 dark:border-zinc-800 ${fair ? 'bg-amber-50 dark:bg-amber-500/10' : ''} ${isPf ? 'font-semibold text-emerald-700 dark:text-emerald-400' : ''}`}
                 >
                   <td className="py-1.5 pr-2">
-                    {r.name}
-                    {fair && <span className="ml-1 rounded bg-amber-200 px-1 text-[10px] font-semibold text-amber-900">fair comparison</span>}
-                    <div className="text-[11px] font-normal text-zinc-500">{r.notes}</div>
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>{r.name}</span>
+                      {fair && <span className="inline-block whitespace-nowrap rounded bg-amber-200 px-1.5 py-0.5 text-xs font-semibold text-amber-900">fair comparison</span>}
+                    </span>
+                    <div className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{r.notes}</div>
                   </td>
-                  <td className="py-1.5 text-right font-mono tabular-nums">{money(r.cost)}</td>
-                  <td className="py-1.5 text-right font-mono tabular-nums">
-                    {isPf ? '—' : `${money(save)}${fair ? ` (−${Math.round((save / r.cost) * 100)}%)` : ''}`}
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right font-mono tabular-nums">{money(r.cost)}</td>
+                  <td className="whitespace-nowrap py-1.5 pl-2 text-right font-mono tabular-nums">
+                    {isPf ? '—' : (
+                      <>
+                        {money(save)}
+                        {fair && <span className="block text-xs font-semibold">{`(−${Math.round((save / r.cost) * 100)}%)`}</span>}
+                      </>
+                    )}
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="mt-2 text-[11px] text-zinc-500">
+        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
           “You save” compares against PactFlow PK including the PKR off-ramp. Upwork and Fiverr also bring client discovery;
           PactFlow is for clients you already have.
         </p>

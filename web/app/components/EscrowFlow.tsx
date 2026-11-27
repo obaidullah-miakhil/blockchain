@@ -161,7 +161,7 @@ function Scorecard({ r, cachedAt }: { r: Omit<Cached, 'at'> & Partial<AuditRes>;
         ))}
       </ul>
       <p className="text-sm text-zinc-700 dark:text-zinc-300">{report.summary}</p>
-      <div className="break-all font-mono text-[11px] text-zinc-500">deliverable SHA-256 {r.deliverableSha256}</div>
+      <div className="break-all font-mono text-xs text-zinc-600 dark:text-zinc-400">deliverable SHA-256 {r.deliverableSha256}</div>
       {!cachedAt && r.explorer && (
         <p className="text-sm">
           {r.released
@@ -201,8 +201,8 @@ function FreelancerTab({ spec, setSpec, escrowId, setEscrowId, onAudited }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-[6rem_1fr] gap-3">
-        <label className="text-xs text-zinc-500">Escrow #
+      <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
+        <label className="text-xs text-zinc-600 dark:text-zinc-400">Escrow #
           <input className={input} value={escrowId} onChange={(e) => setEscrowId(e.target.value.replace(/\D/g, ''))} />
         </label>
         <label className="text-xs text-zinc-500">GitHub pull request URL

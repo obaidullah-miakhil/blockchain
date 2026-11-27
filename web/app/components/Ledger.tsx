@@ -84,15 +84,19 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
           const pinned = PRESEED && r.id === BigInt(PRESEED);
           return (
             <li key={r.id.toString()} className={`rounded-xl border p-3 ${pinned ? 'border-emerald-400' : 'border-zinc-200 dark:border-zinc-800'}`}>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <span className="font-mono text-sm font-semibold">#{r.id.toString()}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${CHIP[st] ?? ''}`}>{st}</span>
-                {pinned && <span className="text-[11px] font-semibold text-emerald-600">pre-seeded · yield showcase</span>}
-                {!r.yieldOn && <span className="text-[11px] text-zinc-500">Shariah mode</span>}
-                {mine && <span className="text-[11px] text-zinc-500">your passkey</span>}
-                <span className="ml-auto font-mono text-sm">{fmtUsd(r.principal)}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${CHIP[st] ?? ''}`}>{st}</span>
+                <span className="ml-auto shrink-0 font-mono text-sm font-semibold tabular-nums">{fmtUsd(r.principal)}</span>
               </div>
-              <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-zinc-500">
+              {(pinned || !r.yieldOn || mine) && (
+                <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs">
+                  {pinned && <span className="font-semibold text-emerald-700 dark:text-emerald-400">pre-seeded · yield showcase</span>}
+                  {!r.yieldOn && <span className="text-zinc-600 dark:text-zinc-400">Shariah mode</span>}
+                  {mine && <span className="text-zinc-600 dark:text-zinc-400">your passkey</span>}
+                </div>
+              )}
+              <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-zinc-600 dark:text-zinc-400">
                 <span>yield <span className="font-mono tabular-nums">{fmtUsd(r.accrued, 6)}</span></span>
                 <span>audits {r.auditCount}</span>
                 <span>payee <a className="underline" href={snowtrace('address', r.freelancer)} target="_blank" rel="noreferrer">{short(r.freelancer)}</a></span>
