@@ -34,8 +34,8 @@ export function OpsPanel() {
       <div className={`rounded-2xl border p-4 ${h?.ok ? 'border-emerald-400' : 'border-amber-400'} bg-white dark:bg-zinc-900`}>
         <div className="mb-3 flex items-center gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Pre-warm panel</h2>
-          {h && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${h.ok ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}`}>{h.ok ? 'ALL GREEN' : 'CHECK BELOW'}</span>}
-          <button onClick={run} disabled={busy} className="ml-auto rounded-lg border border-zinc-300 px-3 py-1 text-xs dark:border-zinc-700">
+          {h && <span role="status" aria-live="polite" className={`rounded-full px-2 py-0.5 text-xs font-bold ${h.ok ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}`}>{h.ok ? 'ALL GREEN' : 'CHECK BELOW'}</span>}
+          <button type="button" onClick={run} disabled={busy} className="ml-auto cursor-pointer rounded-lg border border-zinc-300 px-3 py-1 text-xs dark:border-zinc-700">
             {busy ? 'Checking…' : 'Re-check'}
           </button>
         </div>
@@ -43,7 +43,7 @@ export function OpsPanel() {
           {h && Object.entries(h.checks).map(([k, c]) => (
             <li key={k} className="rounded-lg bg-zinc-50 p-2 text-xs dark:bg-zinc-800">
               <div className="flex items-center gap-2 font-semibold">
-                <span className={`h-2 w-2 rounded-full ${c.ok ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${c.ok ? 'bg-emerald-500' : 'bg-red-500'}`} />
                 {LABEL[k] ?? k}
                 <span className="ml-auto font-mono text-zinc-500">{c.ms} ms</span>
               </div>

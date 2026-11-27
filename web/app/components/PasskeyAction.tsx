@@ -64,6 +64,7 @@ export function PasskeyAction({
   return (
     <div className="flex flex-col gap-1">
       <button
+        type="button"
         onClick={run}
         disabled={!!step}
         className={`cursor-pointer rounded-lg font-semibold shadow-xs disabled:cursor-not-allowed disabled:opacity-60 ${STYLE[action]} ${compact ? 'px-2.5 py-1 text-xs' : 'px-5 py-3'}`}
@@ -71,17 +72,19 @@ export function PasskeyAction({
         {step ?? LABEL[action]}
       </button>
       {step && (
-        <div role="status" className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+        <div role="status" aria-live="polite" className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300">
+          <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
           <span>1. Challenge → 2. Face ID → 3. Relay · <span className="font-medium">{step}</span></span>
         </div>
       )}
       {done && (
-        <a href={done.explorer} target="_blank" rel="noreferrer" className="text-xs text-emerald-700 underline dark:text-emerald-400">
-          Confirmed in {done.seconds.toFixed(1)} s · Snowtrace ↗
-        </a>
+        <div role="status" aria-live="polite">
+          <a href={done.explorer} target="_blank" rel="noreferrer" className="text-xs text-emerald-700 underline dark:text-emerald-400">
+            Confirmed in {done.seconds.toFixed(1)} s · Snowtrace ↗
+          </a>
+        </div>
       )}
-      {error && <span className="max-w-xs text-xs text-red-600 dark:text-red-400">{error}</span>}
+      {error && <span role="alert" aria-live="polite" className="max-w-xs text-xs text-red-600 dark:text-red-400">{error}</span>}
     </div>
   );
 }

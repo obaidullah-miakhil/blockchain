@@ -117,7 +117,7 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
     <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
       <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Escrow ledger</h2>
       {!deployed && <p className="text-sm text-zinc-600 dark:text-zinc-400">The ledger appears once the escrow contract is deployed on Fuji.</p>}
-      {err && <p className="text-sm text-red-600 dark:text-red-400">{err}</p>}
+      {err && <p role="alert" aria-live="polite" className="text-sm text-red-600 dark:text-red-400">{err}</p>}
       {deployed && rows === null && !err && (
         <ul className="flex flex-col gap-2" aria-busy="true" aria-label="Loading escrows">
           {[0, 1, 2].map((i) => (
@@ -172,9 +172,11 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
               </div>
               <LifecycleStepper status={r.status} auditCount={r.auditCount} />
               {done[r.id.toString()] && (
-                <a href={done[r.id.toString()].explorer} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-emerald-700 underline dark:text-emerald-400">
-                  {done[r.id.toString()].action} confirmed in {done[r.id.toString()].seconds.toFixed(1)} s · Snowtrace ↗
-                </a>
+                <div role="status" aria-live="polite" className="mt-1">
+                  <a href={done[r.id.toString()].explorer} target="_blank" rel="noreferrer" className="block text-xs text-emerald-700 underline dark:text-emerald-400">
+                    {done[r.id.toString()].action} confirmed in {done[r.id.toString()].seconds.toFixed(1)} s · Snowtrace ↗
+                  </a>
+                </div>
               )}
               {mine && open && (
                 <div className="mt-2 flex flex-wrap gap-2">

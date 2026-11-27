@@ -31,7 +31,7 @@ export default function Lab() {
         Host: <code>{host}</code>. Passkeys are bound to this hostname — enrol on the production domain.
       </p>
 
-      <button className={btn} onClick={() => guard('Enrolled', async () => {
+      <button type="button" className={btn} onClick={() => guard('Enrolled', async () => {
         const k = await enrollPasskey('PactFlow lab');
         const v = { credentialId: k.credentialId, x: k.x, y: k.y, escrowIds: vault?.escrowIds ?? [] };
         saveVault(v); setVault(v);
@@ -40,14 +40,14 @@ export default function Lab() {
       {vault && <p className="break-all font-mono text-xs">x {vault.x}<br />y {vault.y}</p>}
 
       <div className="flex gap-2">
-        <input className="flex-1 rounded border border-zinc-300 px-2 font-mono text-xs dark:border-zinc-700" value={challenge} onChange={(e) => setChallenge(e.target.value)} />
-        <button className={btn} disabled={!vault} onClick={() => guard('WebAuthnAuth', async () =>
+        <input aria-label="Hex challenge" className="flex-1 rounded border border-zinc-300 px-2 font-mono text-xs dark:border-zinc-700" value={challenge} onChange={(e) => setChallenge(e.target.value)} />
+        <button type="button" className={btn} disabled={!vault} onClick={() => guard('WebAuthnAuth', async () =>
           serializeAuth(await signChallenge(challenge as Hex, vault!.credentialId)))}>Sign 0x…</button>
       </div>
 
       <div className="flex gap-2">
-        <input className="w-24 rounded border border-zinc-300 px-2 dark:border-zinc-700" value={escrowId} onChange={(e) => setEscrowId(e.target.value.replace(/\D/g, ''))} />
-        <button className={btn} disabled={!vault || !deployed || !escrowId} onClick={() => guard('simulateContract(releaseWithPasskey) OK', async () => {
+        <input aria-label="Escrow ID" className="w-24 rounded border border-zinc-300 px-2 dark:border-zinc-700" value={escrowId} onChange={(e) => setEscrowId(e.target.value.replace(/\D/g, ''))} />
+        <button type="button" className={btn} disabled={!vault || !deployed || !escrowId} onClick={() => guard('simulateContract(releaseWithPasskey) OK', async () => {
           const id = BigInt(escrowId);
           const ch = await pc.readContract({ address: ESCROW!, abi: escrowAbi, functionName: 'releaseChallenge', args: [id] });
           const auth = await signChallenge(ch, vault!.credentialId);
@@ -60,7 +60,7 @@ export default function Lab() {
       </div>
       {!deployed && <p className="text-amber-600">Simulate needs NEXT_PUBLIC_ESCROW_ADDRESS (after Phase 4).</p>}
 
-      <pre className="min-h-24 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-100 p-3 font-mono text-xs dark:bg-zinc-900">{out}</pre>
+      <pre aria-live="polite" className="min-h-24 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-100 p-3 font-mono text-xs dark:bg-zinc-900">{out}</pre>
     </main>
   );
 }

@@ -19,7 +19,7 @@ const input = 'w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2
 const primary = 'cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white shadow-xs hover:bg-emerald-700 active:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60';
 
 function ErrorLine({ e }: { e: string | null }) {
-  return e ? <p className="text-sm text-red-600 dark:text-red-400">{e}</p> : null;
+  return e ? <p role="alert" aria-live="polite" className="text-sm text-red-600 dark:text-red-400">{e}</p> : null;
 }
 
 function ClientTab({ vault, setVault, spec, setSpec, onCreated }: {
@@ -61,7 +61,7 @@ function ClientTab({ vault, setVault, spec, setSpec, onCreated }: {
           No wallet, no seed phrase, no gas. Your key is created inside this device by Face ID / Touch ID and never leaves it.
         </p>
         <input className={input} value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Passkey name" />
-        <button className={primary} onClick={enrol} disabled={!!busy}>{busy ?? 'Create my passkey with Face ID'}</button>
+        <button type="button" className={primary} onClick={enrol} disabled={!!busy}>{busy ?? 'Create my passkey with Face ID'}</button>
         <ErrorLine e={err} />
       </div>
     );
@@ -69,8 +69,8 @@ function ClientTab({ vault, setVault, spec, setSpec, onCreated }: {
 
   return (
     <div className="flex flex-col gap-3">
-      <label className="text-xs font-medium text-zinc-500">Milestone spec (acceptance criteria the AI audits against)</label>
-      <textarea className={`${input} h-36 font-mono text-xs`} value={spec} onChange={(e) => setSpec(e.target.value)} />
+      <label htmlFor="client-spec" className="text-xs font-medium text-zinc-500">Milestone spec (acceptance criteria the AI audits against)</label>
+      <textarea id="client-spec" className={`${input} h-36 font-mono text-xs`} value={spec} onChange={(e) => setSpec(e.target.value)} />
       <div className="grid grid-cols-2 gap-3">
         <label className="text-xs text-zinc-500">Amount (test USDC)
           <input type="number" min={10} max={10000} className={input} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
@@ -88,23 +88,23 @@ function ClientTab({ vault, setVault, spec, setSpec, onCreated }: {
           ? 'At $1,000 or more, you confirm the release with Face ID even after the AI passes the work.'
           : 'Under $1,000, an AI pass releases the payment automatically.'}
       </p>
-      <button className={primary} onClick={create} disabled={!!busy || !deployed}>
+      <button type="button" className={primary} onClick={create} disabled={!!busy || !deployed}>
         {busy ?? (deployed ? `Fund $${amount.toLocaleString()} escrow` : 'Contracts not deployed yet')}
       </button>
       {busy && (
-        <div role="status" className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+        <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+          <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
           <span>Minting tUSDC → approving escrow → confirming on-chain…</span>
         </div>
       )}
       <ErrorLine e={err} />
       {res && (
-        <p className="text-sm">
+        <p role="status" aria-live="polite" className="text-sm">
           Escrow <b>#{res.escrowId}</b> funded in {res.seconds.toFixed(1)} s ·{' '}
           <a className="text-emerald-700 underline dark:text-emerald-400" href={res.explorer} target="_blank" rel="noreferrer">Snowtrace ↗</a>
         </p>
       )}
-      <button className="self-start text-xs text-zinc-500 underline" onClick={() => setVault(null)}>Forget this passkey on this browser</button>
+      <button type="button" className="self-start text-xs text-zinc-500 underline" onClick={() => setVault(null)}>Forget this passkey on this browser</button>
     </div>
   );
 }
@@ -169,7 +169,7 @@ function Scorecard({ r, cachedAt }: { r: Omit<Cached, 'at'> & Partial<AuditRes>;
   return (
     <div className={`flex flex-col gap-3 rounded-xl border p-3.5 ${cachedAt ? 'border-dashed border-amber-400 bg-amber-50/30 dark:bg-amber-950/10' : 'border-zinc-200 dark:border-zinc-800'}`}>
       {cachedAt && (
-        <p className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+        <p role="status" aria-live="polite" className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
           Cached result from {new Date(cachedAt).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} — the live
           auditor didn’t answer in time, so nothing was written on-chain and the funds are unchanged.
         </p>
@@ -271,21 +271,21 @@ function FreelancerTab({ spec, setSpec, escrowId, setEscrowId, onAudited }: {
       </div>
       <details className="text-xs text-zinc-500">
         <summary className="cursor-pointer">Spec the AI audits against</summary>
-        <textarea className={`${input} mt-2 h-32 font-mono text-xs`} value={spec} onChange={(e) => setSpec(e.target.value)} />
+        <textarea aria-label="Milestone spec for AI audit" className={`${input} mt-2 h-32 font-mono text-xs`} value={spec} onChange={(e) => setSpec(e.target.value)} />
       </details>
-      <button className={primary} onClick={audit} disabled={!!busy || !deployed || !escrowId || !prUrl}>
+      <button type="button" className={primary} onClick={audit} disabled={!!busy || !deployed || !escrowId || !prUrl}>
         {busy ?? (deployed ? 'Submit for AI audit' : 'Contracts not deployed yet')}
       </button>
       {busy && (
-        <div role="status" className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+        <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+          <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
           <span>Fetching PR diff → evaluating spec → recording verdict…</span>
         </div>
       )}
       <ErrorLine e={err} />
       {res && (
         <>
-          <p className="text-xs text-zinc-500">Audit + on-chain verdict in {res.seconds.toFixed(1)} s</p>
+          <p role="status" aria-live="polite" className="text-xs text-zinc-500">Audit + on-chain verdict in {res.seconds.toFixed(1)} s</p>
           <Scorecard r={res} />
         </>
       )}
@@ -301,10 +301,18 @@ export function EscrowFlow({ vault, setVault, onChange }: { vault: Vault | null;
 
   return (
     <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="mb-4 flex rounded-xl bg-zinc-100 p-1 text-sm font-semibold dark:bg-zinc-800">
+      <div role="group" aria-label="Role view" className="mb-4 flex rounded-xl bg-zinc-100 p-1 text-sm font-semibold dark:bg-zinc-800">
         {(['client', 'freelancer'] as const).map((t) => (
           <button
-            key={t} onClick={() => setTab(t)}
+            key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+              e.preventDefault();
+              const next = t === 'client' ? 'freelancer' : 'client';
+              setTab(next);
+              const btns = e.currentTarget.parentElement?.querySelectorAll('button');
+              btns?.[next === 'client' ? 0 : 1]?.focus();
+            }}
             className={`flex-1 cursor-pointer rounded-lg py-1.5 capitalize ${tab === t ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-950 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'}`}
           >
             {t}

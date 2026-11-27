@@ -21,17 +21,17 @@ export function JudgeGuide() {
   if (hidden) {
     return (
       <div className="mx-auto mt-4 w-full max-w-7xl px-4">
-        <button onClick={() => hide(false)} className="text-xs text-emerald-700 underline dark:text-emerald-400">Show “Try it in 90 seconds”</button>
+        <button type="button" aria-expanded={false} onClick={() => hide(false)} className="cursor-pointer text-xs text-emerald-700 underline dark:text-emerald-400">Show “Try it in 90 seconds”</button>
       </div>
     );
   }
   return (
-    <section className="mx-auto mt-3 w-full max-w-7xl px-4">
+    <section aria-label="Try it in 90 seconds guide" className="mx-auto mt-3 w-full max-w-7xl px-4">
       <div className="rounded-2xl border border-emerald-300 bg-emerald-50/90 p-3 shadow-xs dark:border-emerald-800 dark:bg-emerald-950/35">
         <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Try it in 90 seconds</h2>
           <span className="text-xs text-zinc-700 dark:text-zinc-300">Avalanche Fuji testnet · test USDC only · works on your phone</span>
-          <button onClick={() => hide(true)} className="ml-auto cursor-pointer text-xs font-medium text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Hide</button>
+          <button type="button" aria-expanded={true} onClick={() => hide(true)} className="ml-auto cursor-pointer text-xs font-medium text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Hide</button>
         </div>
         <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (

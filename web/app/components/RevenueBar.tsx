@@ -115,9 +115,10 @@ export function RevenueBar({ refreshKey = 0 }: { refreshKey?: number }) {
           target="_blank" rel="noreferrer"
           className="order-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/10 sm:order-3"
         >
-          <span className={`h-2 w-2 shrink-0 rounded-full ${err ? 'bg-red-500' : c ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${err ? 'bg-red-500' : c ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
           {err ? 'RPC unreachable' : <>Live on Avalanche Fuji{c && <> · block <span className="font-mono tabular-nums">{c.block.toString()}</span></>}</>}
         </a>
+        {err && <span className="sr-only" role="alert" aria-live="polite">Avalanche Fuji RPC unreachable</span>}
         {deployed ? (
           <div className="order-3 flex w-full flex-wrap gap-2 sm:order-2 sm:w-auto sm:flex-nowrap sm:items-center sm:gap-3">
             <Counter label="GMV settled" value={gmvShown !== null ? fmtUsd(gmvShown) : '…'} flash={!!changed.gmv} />
