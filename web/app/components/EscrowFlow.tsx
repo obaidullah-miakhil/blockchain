@@ -91,6 +91,12 @@ function ClientTab({ vault, setVault, spec, setSpec, onCreated }: {
       <button className={primary} onClick={create} disabled={!!busy || !deployed}>
         {busy ?? (deployed ? `Fund $${amount.toLocaleString()} escrow` : 'Contracts not deployed yet')}
       </button>
+      {busy && (
+        <div role="status" className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <span>Minting tUSDC → approving escrow → confirming on-chain…</span>
+        </div>
+      )}
       <ErrorLine e={err} />
       {res && (
         <p className="text-sm">
@@ -270,6 +276,12 @@ function FreelancerTab({ spec, setSpec, escrowId, setEscrowId, onAudited }: {
       <button className={primary} onClick={audit} disabled={!!busy || !deployed || !escrowId || !prUrl}>
         {busy ?? (deployed ? 'Submit for AI audit' : 'Contracts not deployed yet')}
       </button>
+      {busy && (
+        <div role="status" className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <span>Fetching PR diff → evaluating spec → recording verdict…</span>
+        </div>
+      )}
       <ErrorLine e={err} />
       {res && (
         <>

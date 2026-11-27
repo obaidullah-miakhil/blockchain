@@ -117,7 +117,33 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
       <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Escrow ledger</h2>
       {!deployed && <p className="text-sm text-zinc-600 dark:text-zinc-400">The ledger appears once the escrow contract is deployed on Fuji.</p>}
       {err && <p className="text-sm text-red-600 dark:text-red-400">{err}</p>}
-      {deployed && rows && rows.length === 0 && <p className="text-sm text-zinc-600 dark:text-zinc-400">No escrows yet. Create one as the client.</p>}
+      {deployed && rows === null && !err && (
+        <ul className="flex flex-col gap-2" aria-busy="true" aria-label="Loading escrows">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="animate-pulse rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+              <div className="flex items-center gap-2">
+                <div className="h-4 w-8 rounded bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-5 w-16 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                <div className="ml-auto h-4 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
+              </div>
+              <div className="mt-2 h-3 w-2/3 rounded bg-zinc-100 dark:bg-zinc-800/80" />
+              <div className="mt-2 grid grid-cols-3 gap-1.5">
+                <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {deployed && rows && rows.length === 0 && (
+        <div className="rounded-xl border border-dashed border-zinc-300 bg-zinc-50/70 p-4 text-center dark:border-zinc-700 dark:bg-zinc-800/40">
+          <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">No escrows on-chain yet</div>
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            Enroll a Face ID passkey in the Client tab and fund a test USDC milestone to see it appear here.
+          </p>
+        </div>
+      )}
       <ul className="flex flex-col gap-2">
         {sorted.map((r) => {
           const st = STATUS[r.status] ?? 'None';

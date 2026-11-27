@@ -32,7 +32,18 @@ export function Cockpit() {
       <JudgeGuide />
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
         <Savings />
-        {loaded ? <EscrowFlow vault={vault} setVault={setVault} onChange={() => setRefreshKey((k) => k + 1)} /> : <div />}
+        {loaded ? (
+          <EscrowFlow vault={vault} setVault={setVault} onChange={() => setRefreshKey((k) => k + 1)} />
+        ) : (
+          <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900" aria-busy="true" aria-label="Loading escrow panel">
+            <div className="mb-4 h-9 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />
+            <div className="space-y-3">
+              <div className="h-4 w-2/3 animate-pulse rounded bg-zinc-100 dark:bg-zinc-800" />
+              <div className="h-10 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />
+              <div className="h-11 animate-pulse rounded-xl bg-emerald-100/70 dark:bg-emerald-950/40" />
+            </div>
+          </section>
+        )}
         <Ledger vault={vault} refreshKey={refreshKey} />
       </main>
       <footer className="border-t border-zinc-200 px-4 py-5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">

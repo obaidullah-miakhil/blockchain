@@ -70,6 +70,12 @@ export function PasskeyAction({
       >
         {step ?? LABEL[action]}
       </button>
+      {step && (
+        <div role="status" className="flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300">
+          <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+          <span>1. Challenge → 2. Face ID → 3. Relay · <span className="font-medium">{step}</span></span>
+        </div>
+      )}
       {done && (
         <a href={done.explorer} target="_blank" rel="noreferrer" className="text-xs text-emerald-700 underline dark:text-emerald-400">
           Confirmed in {done.seconds.toFixed(1)} s · Snowtrace ↗
