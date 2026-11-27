@@ -1,5 +1,5 @@
 // web/app/api/escrow/create/route.ts — sponsored demo escrow: mints test USDC and funds it for the client's passkey
-import { keccak256, parseEther, parseUnits, toHex, type Hex } from 'viem';
+import { decodeEventLog, keccak256, maxUint256, parseEther, parseUnits, toHex, type Hex } from 'viem';
 import { escrowAbi, usdcAbi } from '../../../../lib/abi';
 import { ESCROW, TUSDC, publicClient, relayerWallet, snowtrace } from '../../../../lib/chain';
 
@@ -9,6 +9,14 @@ const MIN_RELAYER_AVAX = process.env.MIN_RELAYER_AVAX ?? '0.05';
 const MAX_PER_IP_PER_DAY = Number(process.env.MAX_ESCROWS_PER_IP_PER_DAY ?? 5);
 const created = new Map<string, number>();
 const SHARED = process.env.NEXT_PUBLIC_PRESEED_ESCROW_ID ? ` Watch the shared demo escrow #${process.env.NEXT_PUBLIC_PRESEED_ESCROW_ID} in the ledger instead.` : '';
+
+// Serialize relayer tx sequences in-process so concurrent creates don't race on allowance, nonce, or simulated IDs.
+let txQueue: Promise<void> = Promise.resolve();
+function withTxLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = txQueue.then(fn, fn);
+  txQueue = next.then(() => undefined, () => undefined);
+  return next;
+}
 
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local';
@@ -25,21 +33,34 @@ export async function POST(req: Request) {
   if ((await publicClient.getBalance({ address: me })) < parseEther(MIN_RELAYER_AVAX))
     return Response.json({ ok: false, error: `The demo gas sponsor is low on test AVAX, so new escrows are paused.${SHARED}` }, { status: 503 });
   try {
-    const go = async (address: Hex, abi: typeof usdcAbi | typeof escrowAbi, functionName: string, args: unknown[]) => {
-      const { request, result } = await publicClient.simulateContract({ account: wallet.account, address, abi, functionName, args } as never);
-      const hash = await wallet.writeContract(request as never);
-      await publicClient.waitForTransactionReceipt({ hash });
-      return { hash, result: result as unknown };
-    };
-    await go(TUSDC, usdcAbi, 'faucet', [me, amount]);                // testnet stand-in for the client's USDC deposit
-    await go(TUSDC, usdcAbi, 'approve', [ESCROW, amount]);
-    const deadline = BigInt(Math.floor(Date.now() / 1000) + Math.round(days * 86400)); // whole seconds: fractional days are allowed
-    const { hash, result } = await go(ESCROW, escrowAbi, 'createEscrow', [
-      process.env.DEMO_FREELANCER_ADDRESS as Hex, process.env.DEMO_CLIENT_REFUND_ADDRESS as Hex, TUSDC, amount,
-      keccak256(toHex(b.spec)), b.x, b.y, deadline, b.yieldOn ?? true,
-    ]);
-    created.set(quotaKey, (created.get(quotaKey) ?? 0) + 1);
-    return Response.json({ ok: true, escrowId: String(result), hash, explorer: snowtrace('tx', hash) });
+    return await withTxLock(async () => {
+      if ((created.get(quotaKey) ?? 0) >= MAX_PER_IP_PER_DAY)
+        return Response.json({ ok: false, error: `Daily limit reached (${MAX_PER_IP_PER_DAY} demo escrows per visitor).${SHARED}` }, { status: 429 });
+      const go = async (address: Hex, abi: typeof usdcAbi | typeof escrowAbi, functionName: string, args: unknown[]) => {
+        const { request, result } = await publicClient.simulateContract({ account: wallet.account, address, abi, functionName, args } as never);
+        const hash = await wallet.writeContract(request as never);
+        const rc = await publicClient.waitForTransactionReceipt({ hash });
+        if (rc.status !== 'success') throw new Error(`${functionName} reverted (${hash})`);
+        return { hash, rc, result: result as unknown };
+      };
+      await go(TUSDC, usdcAbi, 'faucet', [me, amount]);                // testnet stand-in for the client's USDC deposit
+      const allowance = await publicClient.readContract({ address: TUSDC, abi: usdcAbi, functionName: 'allowance', args: [me, ESCROW] });
+      if (allowance < amount) await go(TUSDC, usdcAbi, 'approve', [ESCROW, maxUint256]);
+      const deadline = BigInt(Math.floor(Date.now() / 1000) + Math.round(days * 86400)); // whole seconds: fractional days are allowed
+      const { hash, rc, result } = await go(ESCROW, escrowAbi, 'createEscrow', [
+        process.env.DEMO_FREELANCER_ADDRESS as Hex, process.env.DEMO_CLIENT_REFUND_ADDRESS as Hex, TUSDC, amount,
+        keccak256(toHex(b.spec)), b.x, b.y, deadline, b.yieldOn ?? true,
+      ]);
+      let escrowId = String(result);
+      for (const log of rc.logs) {
+        try {
+          const ev = decodeEventLog({ abi: escrowAbi, data: log.data, topics: log.topics });
+          if (ev.eventName === 'EscrowFunded') { escrowId = ev.args.id.toString(); break; }
+        } catch { /* non-escrow log */ }
+      }
+      created.set(quotaKey, (created.get(quotaKey) ?? 0) + 1);
+      return Response.json({ ok: true, escrowId, hash, explorer: snowtrace('tx', hash) });
+    });
   } catch (e) {
     return Response.json({ ok: false, error: (e as Error).message.split('\n')[0] }, { status: 400 });
   }

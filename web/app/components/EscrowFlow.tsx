@@ -113,7 +113,7 @@ const DEMO_PRS = [
 const prLink = (n: number) => `https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/${n}`;
 
 // Errors that mean "the AI didn't answer" (not "your input is wrong"): only these may show a cached scorecard.
-const AUDITOR_DOWN = /AUDITOR_TIMEOUT|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|quota|"code":\s*(429|503)|HTTP 50[0-9]/i;
+const AUDITOR_DOWN = /AUDITOR_TIMEOUT|RESOURCE_EXHAUSTED|UNAVAILABLE|API_KEY_INVALID|API key|PERMISSION_DENIED|high demand|quota|generativelanguage|"code":\s*(400|401|403|429|50[0-9])|HTTP 50[0-9]/i;
 const CACHE_KEY = 'pactflow.audits.v1';
 
 function loadCached(prUrl: string): Cached | null {
