@@ -11,7 +11,7 @@ Read this first, then `CLAUDE.md` (working rules) and the playbook `docs/PactFlo
 | P4 Fuji deploy + verify | ✅ Done | Escrow `0x7CE97e01159C024b1671603513C33497C900A2Ff`, tUSDC `0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55` — both Verified; $1,000 reserve; pre-seed escrow #1; smoke escrow #2 split $198/$1.50/$0.50 on Fuji |
 | P5 Gemini auditor | ✅ Calibrated | `web/scripts/calibrate.mts`: 15/15 as expected, median 1.8 s, `GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash`; code-level injection guard added |
 | P6 passkeys + calculator | 🟡 Code done | Calculator reproduces the section-A table exactly; passkeys tested with a virtual authenticator, not yet on real devices / production domain |
-| P7 relayer + golden path | 🟢 Passes **live on Fuji** | `ENV_FILE=.env.local node web/scripts/golden-path.mjs https://pactflow-pk.vercel.app`: **15/15** (virtual passkey). Face ID release = 153,386 gas on Fuji. Real Touch ID (MacBook, Chrome) release confirmed on Fuji (escrow #5). Still to do: one phone (Gate 7) |
+| P7 relayer + golden path | 🟢 Passes **live on Fuji** | `ENV_FILE=.env.local node web/scripts/golden-path.mjs https://pactflow-pk.vercel.app`: **15/15** (virtual passkey). Face ID release = 153,386 gas on Fuji. Real Touch ID (MacBook, Chrome) release confirmed on Fuji (escrow #5). Phone tested by the owner too — Gate 7 ✅ |
 | P8 cockpit UI | 🟡 Core done | Revenue bar, savings, client/freelancer flow, ledger, `/lab`. Missing: `?ops=1` pre-warm panel, cached-audit fallback, QR code |
 | P9 hardening / judge mode | ⏳ Not started | |
 | P10 pitch / video / submission | ⏳ Not started | Submissions close **Nov 29, 2026** |

@@ -38,6 +38,7 @@ Local anvil has no P-256 precompile, so the Face ID release used ~391k gas there
 | Device | Browser | Enrol | Sign / release | Notes |
 |---|---|---|---|---|
 | MacBook (Touch ID) | Chrome | ✅ | ✅ | Nov 27, escrow #5 |
+| Phone (model to be recorded) | mobile browser | ✅ | ✅ | Nov 27, owner-tested on the production URL |
 | Chromium virtual authenticator | Chromium (automated) | ✅ | ✅ | golden-path 15/15 |
 | iPhone (Face ID) | Safari | ⏳ | ⏳ | not tested yet |
 | Android | Chrome | ⏳ | ⏳ | not tested yet |
