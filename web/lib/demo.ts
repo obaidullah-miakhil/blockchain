@@ -1,0 +1,2 @@
+// web/lib/demo.ts — the agreed demo spec (docs/demo-spec.md, word for word: its hash goes on-chain)
+export const DEMO_SPEC = "Milestone 2 — PKR invoice formatting ($5,000)\n1. Add formatPKR(amount) returning \"Rs 1,23,456.00\" (South Asian digit grouping).\n2. Add convertUSDToPKR(usd, rate) with 2-decimal rounding.\n3. Unit tests cover zero, negative and > 1 crore values.\n4. README documents both functions.";

@@ -1,0 +1,107 @@
+'use client';
+// Right panel (Phase 8): every escrow via multicall — status, amount, live accruedYield, and client actions.
+import { useEffect, useState } from 'react';
+import { escrowAbi } from '../../lib/abi';
+import { deployed, ESCROW, fmtUsd, pc, short, snowtrace, STATUS, type Vault } from '../../lib/client';
+import { PasskeyAction } from './PasskeyAction';
+
+const PRESEED = process.env.NEXT_PUBLIC_PRESEED_ESCROW_ID;
+const MAX_ROWS = 40;
+
+type Row = {
+  id: bigint; status: number; principal: bigint; deadline: bigint; yieldOn: boolean;
+  auditCount: number; accrued: bigint; clientKeyX: string; freelancer: string;
+};
+
+const CHIP: Record<string, string> = {
+  Funded: 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300',
+  AuditPassed: 'bg-violet-100 text-violet-800 dark:bg-violet-500/20 dark:text-violet-300',
+  Released: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+  Disputed: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+  Refunded: 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200',
+  Resolved: 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200',
+};
+
+async function loadRows(): Promise<Row[]> {
+  const base = { address: ESCROW!, abi: escrowAbi } as const;
+  const n = await pc.readContract({ ...base, functionName: 'nextEscrowId' });
+  const ids: bigint[] = [];
+  for (let i = n; i >= 1n && ids.length < MAX_ROWS; i--) ids.push(i);
+  if (PRESEED && !ids.includes(BigInt(PRESEED)) && BigInt(PRESEED) <= n) ids.push(BigInt(PRESEED));
+  if (!ids.length) return [];
+  const res = await pc.multicall({
+    allowFailure: false,
+    contracts: ids.flatMap((id) => [
+      { ...base, functionName: 'getEscrow', args: [id] } as const,
+      { ...base, functionName: 'accruedYield', args: [id] } as const,
+    ]),
+  });
+  return ids.map((id, i) => {
+    const e = res[i * 2] as { status: number; principal: bigint; deadline: bigint; yieldOn: boolean; auditCount: number; clientKeyX: string; freelancer: string };
+    return {
+      id, status: e.status, principal: e.principal, deadline: e.deadline, yieldOn: e.yieldOn,
+      auditCount: e.auditCount, clientKeyX: e.clientKeyX, freelancer: e.freelancer, accrued: res[i * 2 + 1] as bigint,
+    };
+  });
+}
+
+export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey: number }) {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [bump, setBump] = useState(0);
+  const [now, setNow] = useState(0n);
+
+  useEffect(() => {
+    if (!deployed) return;
+    let stop = false;
+    const tick = () => loadRows().then((r) => { if (!stop) { setRows(r); setNow(BigInt(Math.floor(Date.now() / 1000))); setErr(null); } }).catch((e: Error) => !stop && setErr(e.message.split('\n')[0]));
+    tick();
+    const t = setInterval(tick, 5000);
+    return () => { stop = true; clearInterval(t); };
+  }, [refreshKey, bump]);
+
+  const sorted = rows ? [...rows].sort((a, b) => (PRESEED && a.id === BigInt(PRESEED) ? -1 : PRESEED && b.id === BigInt(PRESEED) ? 1 : 0)) : [];
+
+  return (
+    <section className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">Escrow ledger</h2>
+      {!deployed && <p className="text-sm text-zinc-500">The ledger appears once the escrow contract is deployed on Fuji.</p>}
+      {err && <p className="text-sm text-red-600">{err}</p>}
+      {deployed && rows && rows.length === 0 && <p className="text-sm text-zinc-500">No escrows yet. Create one as the client.</p>}
+      <ul className="flex flex-col gap-2">
+        {sorted.map((r) => {
+          const st = STATUS[r.status] ?? 'None';
+          const mine = !!vault && vault.x.toLowerCase() === r.clientKeyX.toLowerCase();
+          const open = st === 'Funded' || st === 'AuditPassed';
+          const pinned = PRESEED && r.id === BigInt(PRESEED);
+          return (
+            <li key={r.id.toString()} className={`rounded-xl border p-3 ${pinned ? 'border-emerald-400' : 'border-zinc-200 dark:border-zinc-800'}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-sm font-semibold">#{r.id.toString()}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${CHIP[st] ?? ''}`}>{st}</span>
+                {pinned && <span className="text-[11px] font-semibold text-emerald-600">pre-seeded · yield showcase</span>}
+                {!r.yieldOn && <span className="text-[11px] text-zinc-500">Shariah mode</span>}
+                {mine && <span className="text-[11px] text-zinc-500">your passkey</span>}
+                <span className="ml-auto font-mono text-sm">{fmtUsd(r.principal)}</span>
+              </div>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-zinc-500">
+                <span>yield <span className="font-mono tabular-nums">{fmtUsd(r.accrued, 6)}</span></span>
+                <span>audits {r.auditCount}</span>
+                <span>payee <a className="underline" href={snowtrace('address', r.freelancer)} target="_blank" rel="noreferrer">{short(r.freelancer)}</a></span>
+              </div>
+              {mine && open && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <PasskeyAction compact action="release" id={r.id} credentialId={vault!.credentialId} onDone={() => setBump((b) => b + 1)} />
+                  <PasskeyAction compact action="dispute" id={r.id} credentialId={vault!.credentialId} onDone={() => setBump((b) => b + 1)} />
+                  {st === 'Funded' && now > 0n && now >= r.deadline && (
+                    <PasskeyAction compact action="refund" id={r.id} credentialId={vault!.credentialId} onDone={() => setBump((b) => b + 1)} />
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
