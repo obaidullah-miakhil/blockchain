@@ -11,7 +11,7 @@ Read this first, then `CLAUDE.md` (working rules) and the playbook `docs/PactFlo
 | P4 Fuji deploy + verify | ✅ Done | Escrow `0x7CE97e01159C024b1671603513C33497C900A2Ff`, tUSDC `0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55` — both Verified; $1,000 reserve; pre-seed escrow #1; smoke escrow #2 split $198/$1.50/$0.50 on Fuji |
 | P5 Gemini auditor | ✅ Calibrated | `web/scripts/calibrate.mts`: 15/15 as expected, median 1.8 s, `GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash`; code-level injection guard added |
 | P6 passkeys + calculator | 🟡 Code done | Calculator reproduces the section-A table exactly; passkeys tested with a virtual authenticator, not yet on real devices / production domain |
-| P7 relayer + golden path | 🟡 Passes **locally** | `web/scripts/golden-path.mjs`: **15 passed, 0 failed** on the local dummy-money stack |
+| P7 relayer + golden path | 🟢 Passes **live on Fuji** | `ENV_FILE=.env.local node web/scripts/golden-path.mjs https://pactflow-pk.vercel.app`: **15/15** (virtual passkey). Face ID release = 153,386 gas on Fuji. Still to do: real devices (Gate 7: presenter laptop + one phone) |
 | P8 cockpit UI | 🟡 Core done | Revenue bar, savings, client/freelancer flow, ledger, `/lab`. Missing: `?ops=1` pre-warm panel, cached-audit fallback, QR code |
 | P9 hardening / judge mode | ⏳ Not started | |
 | P10 pitch / video / submission | ⏳ Not started | Submissions close **Nov 29, 2026** |
@@ -42,7 +42,7 @@ How the local stack works:
 1. Generate fresh testnet wallets: `cast wallet new` × DEPLOYER, AUDITOR, RELAYER, ARBITER, TREASURY, DEMO_FREELANCER, DEMO_CLIENT_REFUND. Put them in `web/.env.local` using the names in `.env.example` plus `*_ADDRESS` and `DEPLOYER_PRIVATE_KEY` (see `contracts/script/fuji.sh`). Wallets generated in the earlier cloud session are unfunded and not carried over — don't look for them.
 2. Fund from https://go.team1.network/faucet: RELAYER ≥ 1.5 AVAX, DEPLOYER 0.5, AUDITOR 0.3, ARBITER 0.1 (ask Team1 mentors for a coupon).
 3. From the repo root, **with the owner's OK for each**: `bash contracts/script/fuji.sh deploy` → `reserve` → `preseed` → `smoke`, then `status`. Check the Snowtrace "Verified" badge and the $198.00 / $1.50 / $0.50 split.
-4. Measure gas of a real Face ID release on Fuji (local anvil shows ~391k because it lacks the P-256 precompile; the playbook expects ~150k).
+4. Done: a Face ID release on Fuji used 153,386 gas (local anvil shows ~391k because it lacks the P-256 precompile).
 5. Gemini: key from https://aistudio.google.com/apikey into `GEMINI_API_KEY`, confirm the current Flash model ID in AI Studio → `GEMINI_MODEL`. Calibrate (P5 step 5): each demo PR 5×; #1 must pass 5/5, #2 and #3 must fail 5/5.
 6. Vercel: import the GitHub repo, **root directory `web`**, add the env vars from X3 (never `AUDIT_MOCK`), deploy to the permanent production domain (e.g. `pactflow-pk.vercel.app`). Passkeys are bound to that hostname.
 

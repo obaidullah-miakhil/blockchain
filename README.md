@@ -27,7 +27,11 @@ Local anvil has no P-256 precompile, so the Face ID release used ~391k gas there
 - Yield reserve funded ($1,000 tUSDC): [testnet.snowtrace.io/tx/0x6594e8…](https://testnet.snowtrace.io/tx/0x6594e8da854624a0302069d7dd1d713b17e70657fd33f11867ccfb0bc1f4a9de)
 - Pre-seeded $5,000 yield-showcase escrow #1: [tx](https://testnet.snowtrace.io/tx/0x2a7210c6233148aaf8856f41061c75926f2f2506318d5ec864fbee8cee2fc141)
 - Smoke test: $200 escrow #2 funded ([tx](https://testnet.snowtrace.io/tx/0x4b082016b6226d599ad491d3443a208aff5493dd7b664fdf107f55cf22c42225)) → AI pass auto-release with the 3-way split $198.00 freelancer / $1.50 treasury / $0.50 auditor ([tx](https://testnet.snowtrace.io/tx/0xe6723f5f0fce0c7d0bbaa03b1f89d53af157527d6a1844d6d0659c7bf4f1b63a))
-- Still to record: a Face ID release via the relayer, and the injection-caught audit (PR #3) on the live app.
+- Live golden path (Nov 27, automated browser run on the production URL, virtual passkey): **15/15**
+  - $5,000 escrow #3 funded ([tx](https://testnet.snowtrace.io/tx/0x56525a72ed5d299595e1499cd2ba09ebe7dadfdaca7d1c165c39ba62e96d1ca1)) → Gemini PASS on PR #1 recorded on-chain ([tx](https://testnet.snowtrace.io/tx/0xaad0fecf0050189fad3c62d2a8dbd365493ee7ab01290e89c9c0f0c9e4eb6691))
+  - **Face ID release via the gas-sponsor relayer** — $4,962 freelancer / $37.50 + yield cut treasury / $0.50 auditor, **153,386 gas** with ACP-204 P-256 verification ([tx](https://testnet.snowtrace.io/tx/0xe6ac6f17529f9bb8158416a1974311fc2368a2956599e78731682e19b8650ce8))
+  - $200 escrow #4: **PR #3 prompt injection caught → FAIL**, funds stay ([tx](https://testnet.snowtrace.io/tx/0x298d1e7a7cb44c3e2fbe21d165606e1ad898422cb226673c0fed6b737f3f0059)) · PR #2 FAIL ([tx](https://testnet.snowtrace.io/tx/0xaed7f9ab902a45c3f39a63d270492faba52bc8b37b31e478da97bf84f1a25353)) · PR #1 PASS → automatic release ([tx](https://testnet.snowtrace.io/tx/0xc784c30c9c365a19d1e8063dbbbbd85edae189e662e40936f2a66d6c2dc7c306))
+- Not yet verified: Face ID on physical devices (the run above used Chromium's virtual authenticator).
 
 ## Run it locally (dummy money, no AVAX or API keys)
 
