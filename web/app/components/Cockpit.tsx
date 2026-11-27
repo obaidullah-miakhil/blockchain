@@ -27,7 +27,7 @@ export function Cockpit() {
 
   return (
     <div className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <RevenueBar />
+      <RevenueBar refreshKey={refreshKey} />
       <OpsPanel />
       <JudgeGuide />
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
@@ -44,7 +44,7 @@ export function Cockpit() {
             </div>
           </section>
         )}
-        <Ledger vault={vault} refreshKey={refreshKey} />
+        <Ledger vault={vault} refreshKey={refreshKey} onChange={() => setRefreshKey((k) => k + 1)} />
       </main>
       <footer className="border-t border-zinc-200 px-4 py-5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:text-left">

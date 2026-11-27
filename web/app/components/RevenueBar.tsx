@@ -15,14 +15,51 @@ function Counter({ label, value, flash }: { label: string; value: string; flash:
   );
 }
 
-export function RevenueBar() {
+function useCountUp(target: bigint | null, durationMs = 350): bigint | null {
+  const [val, setVal] = useState<bigint | null>(target);
+  const curRef = useRef<bigint | null>(target);
+
+  useEffect(() => {
+    if (target === null) return;
+    const from = curRef.current;
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    if (from === null || from === target || reduced) {
+      raf = requestAnimationFrame(() => {
+        curRef.current = target;
+        setVal(target);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const next = p >= 1 ? target : from + BigInt(Math.round(Number(target - from) * eased));
+      curRef.current = next;
+      setVal(next);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, durationMs]);
+
+  return val;
+}
+
+export function RevenueBar({ refreshKey = 0 }: { refreshKey?: number }) {
   const [c, setC] = useState<Counters | null>(null);
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [err, setErr] = useState(false);
   const prev = useRef<Counters | null>(null);
 
+  const gmvShown = useCountUp(c ? c.gmv : null);
+  const revShown = useCountUp(c ? c.revenue : null);
+  const auditShown = useCountUp(c ? c.audits : null);
+
   useEffect(() => {
     let stop = false;
+    let flashTimer: ReturnType<typeof setTimeout> | undefined;
     async function tick() {
       try {
         const block = await pc.getBlockNumber();
@@ -42,7 +79,8 @@ export function RevenueBar() {
           const diff = { gmv: p.gmv !== next.gmv, revenue: p.revenue !== next.revenue, audits: p.audits !== next.audits };
           if (diff.gmv || diff.revenue || diff.audits) {
             setChanged(diff);
-            setTimeout(() => !stop && setChanged({}), 1500);
+            clearTimeout(flashTimer);
+            flashTimer = setTimeout(() => !stop && setChanged({}), 1500);
           }
         }
         prev.current = next;
@@ -54,8 +92,8 @@ export function RevenueBar() {
     }
     tick();
     const t = setInterval(tick, 3000);
-    return () => { stop = true; clearInterval(t); };
-  }, []);
+    return () => { stop = true; clearInterval(t); clearTimeout(flashTimer); };
+  }, [refreshKey]);
 
   return (
     <header className="border-b border-white/10 bg-zinc-950 text-white">
@@ -82,9 +120,9 @@ export function RevenueBar() {
         </a>
         {deployed ? (
           <div className="order-3 flex w-full flex-wrap gap-2 sm:order-2 sm:w-auto sm:flex-nowrap sm:items-center sm:gap-3">
-            <Counter label="GMV settled" value={c ? fmtUsd(c.gmv) : '…'} flash={!!changed.gmv} />
-            <Counter label="Protocol revenue" value={c ? fmtUsd(c.revenue, 6) : '…'} flash={!!changed.revenue} />
-            <Counter label="AI audit fees" value={c ? fmtUsd(c.audits) : '…'} flash={!!changed.audits} />
+            <Counter label="GMV settled" value={gmvShown !== null ? fmtUsd(gmvShown) : '…'} flash={!!changed.gmv} />
+            <Counter label="Protocol revenue" value={revShown !== null ? fmtUsd(revShown, 6) : '…'} flash={!!changed.revenue} />
+            <Counter label="AI audit fees" value={auditShown !== null ? fmtUsd(auditShown) : '…'} flash={!!changed.audits} />
           </div>
         ) : (
           <span className="order-3 rounded-lg bg-amber-500/20 px-3 py-1.5 text-sm text-amber-200 sm:order-2">Contracts not deployed yet</span>

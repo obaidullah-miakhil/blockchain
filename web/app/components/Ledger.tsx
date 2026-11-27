@@ -90,7 +90,7 @@ async function loadRows(): Promise<Row[]> {
   });
 }
 
-export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey: number }) {
+export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; refreshKey: number; onChange?: () => void }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [bump, setBump] = useState(0);
@@ -109,6 +109,7 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
   const confirmed = (id: bigint, action: string, x: { explorer: string; seconds: number }) => {
     setDone((d) => ({ ...d, [id.toString()]: { action, ...x } }));
     setBump((b) => b + 1);
+    onChange?.();
   };
   const sorted = rows ? [...rows].sort((a, b) => (PRESEED && a.id === BigInt(PRESEED) ? -1 : PRESEED && b.id === BigInt(PRESEED) ? 1 : 0)) : [];
 
