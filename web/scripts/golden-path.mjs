@@ -8,7 +8,8 @@ import fs from 'fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const BASE = process.argv[2] ?? 'http://localhost:3000';
-const env = Object.fromEntries(fs.readFileSync(new URL('../.env.development.local', import.meta.url), 'utf8')
+// ENV_FILE=.env.local + a production URL runs the same checks against the live Fuji deployment.
+const env = Object.fromEntries(fs.readFileSync(new URL(`../${process.env.ENV_FILE ?? '.env.development.local'}`, import.meta.url), 'utf8')
   .split('\n').filter((l) => /^[A-Z_]+=/.test(l)).map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const PR = (n) => `https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/${n}`;
 const pc = createPublicClient({ transport: http(env.FUJI_RPC_PRIMARY) });
