@@ -29,3 +29,9 @@ The build plan is `docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf` (10 phases, 
 - Cloud environment `blockchain` installs Foundry (official GitHub release) and runs `npm i` in `contracts/test-e2e` and `web` at startup.
 - `npx tsc --noEmit` needs Next's generated types first: run `npx next typegen` (or `npm run build`) once.
 - Gas measured on local anvil is higher than on Fuji (no P256VERIFY precompile locally); quote Fuji numbers on stage.
+
+## Event facts (Team1 hub page, Nov 27 2026) — these override the playbook where they differ
+- Judging: **Technical execution 40%** · Innovation 20% · Ecosystem impact 20% · Solves a real-world problem 20%. (The playbook assumed "revenue first"; keep the revenue story, but working, verified on-chain tech carries the most weight.)
+- Teams of 1–3 (the playbook's tracks A–D get merged). Submissions open Nov 27 – Nov 29, 2026.
+- Relevant tracks: DeFi · AI & Blockchain · Social Impact. Faucet: https://go.team1.network/faucet
+- Rule 8 (originality): only our own work; Rule 9: never share credentials or code with other teams.

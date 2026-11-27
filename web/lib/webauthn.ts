@@ -46,7 +46,7 @@ export function buildAuth(authenticatorData: Uint8Array, clientDataJSON: string,
 export async function enrollPasskey(label: string) {
   const cred = (await navigator.credentials.create({
     publicKey: {
-      rp: { name: 'AegisAgent', id: location.hostname },
+      rp: { name: 'PactFlow PK', id: location.hostname },
       user: { id: crypto.getRandomValues(new Uint8Array(16)), name: label, displayName: label },
       challenge: crypto.getRandomValues(new Uint8Array(32)),
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }], // ES256 = secp256r1
