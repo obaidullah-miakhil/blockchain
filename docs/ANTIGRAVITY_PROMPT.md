@@ -1,56 +1,92 @@
-# Prompt for Google Antigravity
+# Prompt for Google Antigravity — unattended overnight run
 
-Paste everything below the line into Antigravity after opening the cloned repo
-(`git clone https://github.com/obaidullah-miakhil/blockchain`). Last updated Nov 27, 2026 (late).
+Open the cloned repo (`git clone https://github.com/obaidullah-miakhil/blockchain`) in Antigravity and paste everything below the line. Last updated Nov 27, 2026 (night).
 
 ---
 
-You are taking over **PactFlow PK**, an AI-verified milestone escrow on Avalanche Fuji, built for the Avalanche Team1 × GDGoC GIKI BASECAMP 2026 hackathon. **Submissions close Nov 29, 2026.** Judging: Technical execution 40%, Innovation 20%, Ecosystem impact 20%, Real-world problem 20%.
+You are taking over **PactFlow PK** (AI-verified milestone escrow on Avalanche Fuji) for an **unattended overnight session**. The owner is asleep. Work through the phases below on your own, in order, without asking questions. When something needs a decision, pick the safest reasonable option, write it down in the night report, and keep going. Hackathon: Avalanche Team1 × GDGoC GIKI BASECAMP 2026; submissions close **Nov 29, 2026**; judging is Technical execution 40%, Innovation 20%, Ecosystem impact 20%, Real-world problem 20%.
 
-**Read first:** `docs/HANDOVER.md` (status, runbook, proof), `CLAUDE.md` (working rules — follow them), `docs/pitch.md` (pitch kit). The plan is `docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf`.
+## Read first
 
-## Where things stand (all verified)
+`docs/HANDOVER.md` (status, runbook, proof) → `CLAUDE.md` (working rules — follow them) → `docs/pitch.md` → the relevant phase of `docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf`.
 
-- **Live:** https://pactflow-pk.vercel.app — Vercel project `pactflow-pk`, root directory `web`, auto-deploys on every push to `main`.
-- **Contracts (verified on Snowtrace):** PactFlowEscrow `0x7CE97e01159C024b1671603513C33497C900A2Ff`, tUSDC `0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55`.
-- **Every Must and Should item in the playbook works live:** passkey escrows, real Gemini audit → on-chain verdict, Face ID release via the gas-sponsor relayer (153,386 gas), three-way fee split, savings calculator, revenue dashboard, injection caught, dispute → arbiter split, refund after deadline, Shariah mode, pre-seeded yield, judge guide, `?ops=1` pre-warm panel, cached-audit fallback, `/api/health`, budget guard, `/compliance`, footer QR.
-- **Tests:** contracts 21/21 (`contracts/test-e2e`); live golden path 15/15 (`web/scripts/golden-path.mjs`); live dispute/refund/Shariah 13/13 (`web/scripts/dispute-refund.mjs`); Gemini calibration 15/15 (`web/scripts/calibrate.mts`). Real Touch ID (MacBook) and the owner's phone both work on the production domain.
-- **Contracts and ABI are frozen.** Do not change `contracts/src/*`.
+## Where things stand (verified on Nov 27)
 
-## Secrets on your machine
+- Live: https://pactflow-pk.vercel.app (Vercel project `pactflow-pk`, root `web`, auto-deploys from `main`).
+- Contracts verified on Snowtrace: PactFlowEscrow `0x7CE97e01159C024b1671603513C33497C900A2Ff`, tUSDC `0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55`.
+- Every Must and Should item in the playbook works live. Tests: contracts 21/21; live golden path 15/15; live dispute/refund/Shariah 13/13; Gemini calibration 15/15. Real Touch ID and a phone both work on the production domain.
 
-- Pull the server env: `cd web && npx vercel link` (project `pactflow-pk`) then `npx vercel env pull .env.local`. This gives you `AUDITOR_PRIVATE_KEY`, `RELAYER_PRIVATE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL` and the addresses — unless the owner has since marked them "Sensitive" in Vercel (then they can't be pulled; ask the owner).
-- `GITHUB_TOKEN` is "Sensitive" in Vercel and cannot be pulled. Locally, without it, GitHub allows 60 requests/hour — enough for testing.
-- **`ARBITER_PRIVATE_KEY` and `DEPLOYER_PRIVATE_KEY` are not in Vercel or anywhere you can reach.** So you cannot resolve disputes or run `contracts/script/fuji.sh` against the live contracts. If the owner wants disputes resolvable after the event, the fix is a redeploy with a new arbiter they control — ask first (see task 6).
-- Never commit secrets. Real values only in git-ignored `web/.env.local`; never give a key the `NEXT_PUBLIC_` prefix.
+## Overnight safety rules (these override everything else)
 
-## Step 0 — verify the baseline (report results before changing anything)
+1. **Work on a branch, never on `main`.** First: `git checkout -b night-build` (or check out `night-build` if it exists). Commit and push only to `night-build`. Never merge, rebase or push to `main` — the owner reviews and merges in the morning. Pushing to `main` would redeploy the live site that judges use.
+2. **No Fuji transactions of any kind.** Do not run `contracts/script/fuji.sh`, `cast send`, or the live test scripts (`golden-path.mjs` / `dispute-refund.mjs` against the production URL — they create real escrows). The only live checks allowed are read-only: loading pages, `GET /api/health`, `/?ops=1`.
+3. **No secrets needed, none created.** Use the local dummy-money stack only (anvil dev keys + mock auditor). Don't run `vercel env pull`, don't ask for keys, never commit anything from a `.env*` file. Never give any value the `NEXT_PUBLIC_` prefix unless it is public.
+4. **Contracts and ABI are frozen.** Never edit `contracts/src/*` or `web/lib/abi.ts`. The 21 contract tests must stay green.
+5. **Don't rewrite the playbook's tested code** (`web/lib/{chain,auditor,webauthn,fees,abi}.ts`, `web/app/api/*`) unless a phase below asks for it or a test proves a bug; say why in the commit.
+6. **Never fake results.** `AUDIT_MOCK` stays local-only; mock reports stay labelled `[MOCK AUDIT]`; cached scorecards must be real and labelled. README, deck and submission claim only what is live.
+7. **Time-box.** If a task is still failing after ~45 minutes of real attempts, revert your partial changes for it, record what you tried in the night report, and move to the next task. Never leave the branch broken.
 
-1. `node -v` (20+), `forge --version`, `anvil --version`, `jq --version`. If Foundry is missing, tell the owner how to install it; don't pipe scripts into a shell without asking.
+## The loop for every task
+
+1. Make the change.
+2. Run the checks: `cd web && npx tsc --noEmit && npx eslint . && npm run build`; with the local stack up, `node scripts/golden-path.mjs` (15/15) and `node scripts/dispute-refund.mjs` (13/13). Restart `npm run dev` between repeated runs — the server allows 5 escrows per visitor per day.
+3. If green: commit with a clear message and `git push -u origin night-build`. If red: fix or revert.
+4. Append a line to `docs/NIGHT_REPORT.md`: time, task, result, commit hash, anything the owner must decide.
+
+## Phase 0 — baseline (do not change code until this passes)
+
+1. `node -v` (20+), `forge --version`, `anvil --version`, `jq --version`. If Foundry is missing, try the official installer only if Antigravity's environment already allows it; otherwise note it in the report and skip the steps that need anvil.
 2. `cd contracts/test-e2e && npm i && npm test` → `21 passed, 0 failed`.
 3. `cd web && npm i && npx next typegen && npx tsc --noEmit && npx eslint . && npm run build` → clean.
-4. Local dummy-money stack: `bash scripts/local-chain.sh`, then `cd web && npm run dev`, then (inside `web/`) `npm i -D playwright && npx playwright install chromium` and run `node scripts/golden-path.mjs` → `15 passed, 0 failed`, and `node scripts/dispute-refund.mjs` → `13 passed, 0 failed`. The local server allows 5 escrows per visitor per day; restart `npm run dev` between repeated runs.
-5. Read-only live check: open `https://pactflow-pk.vercel.app/?ops=1` → **ALL GREEN**.
+4. Local stack: `bash scripts/local-chain.sh`, then `cd web && npm run dev` (leave running), then in `web/`: `npm i -D playwright && npx playwright install chromium`, `node scripts/golden-path.mjs` → 15/15, `node scripts/dispute-refund.mjs` → 13/13 (takes ~6 minutes).
+5. Read-only live check: `curl -s https://pactflow-pk.vercel.app/api/health` → `"ok":true`. Record the relayer balance (0.33 AVAX on Nov 27).
+6. Create `docs/NIGHT_REPORT.md` with these baseline results.
 
-## What's left — do in this order
+## Phase 1 — layout check (Gate 8 support)
 
-1. **Gate 8 support (projector + phone layout).** Screenshot the live site at 1280×720 and at 390×844; fix anything unreadable or overflowing (no horizontal scroll on phones). Keep the four-act demo flow intact: Client fund → Freelancer PR #1 → Release with Face ID → PR #3 injection.
-2. **Phase 9 failure drills, locally, documented in `docs/drills.md`:** (a) bad `FUJI_RPC_PRIMARY` → falls back to PublicNode; (b) bad `GEMINI_API_KEY` → labelled cached scorecard, nothing on-chain (`AUDIT_MOCK=0` with a bogus key); (c) cancelled Face ID → escrow unchanged; (d) empty yield reserve → release still succeeds with zero yield (local anvil only); (e) two escrows created at once → both succeed (nonce manager). Record what happened; fix only what fails.
-3. **Week-long monitoring:** a GitHub Actions workflow `.github/workflows/health.yml` that runs every 30 minutes, calls `https://pactflow-pk.vercel.app/api/health`, and fails (so GitHub emails the owner) when `ok` is false or the relayer drops below 0.1 AVAX. No secrets needed. The relayer had 0.33 AVAX on Nov 27.
-4. **Pitch deliverables from `docs/pitch.md`:** build the five-slide deck (Google Slides is fine) using only the numbers in its table; put the Snowtrace screenshot of the three-way split on slide 3. Help the owner record the unedited 2–3 minute backup video from the shot list, then add the video link to `README.md` (replace "Video: TBD") and to the submission text.
-5. **Submission (owner submits on the Team1 hub before Nov 29):** finalize the submission text in `docs/pitch.md` (name, tagline, tracks, description, links, video). Re-check every claim against what's live; never claim mainnet, real USDC volume, x402, ERC-4337, CCTP or customers. Only add "built with Google Antigravity" if you actually build part of the product here — then it's true, and say which part.
-6. **Only if the owner asks: arbiter redeploy.** A new `ARBITER` address the owner controls means redeploying both contracts (`contracts/script/fuji.sh deploy|reserve|preseed|smoke` with fresh funded keys), updating the three `NEXT_PUBLIC_*` vars in Vercel, and re-recording the proof transactions in the README. Show every command and wait for the owner's OK before any Fuji transaction.
-7. **Could tier (only if everything above is done):** PDF receipt per released escrow (spec hash, deliverable hash, verdict and release tx). Skip x402, ERC-4337 and CCTP.
+Screenshot the local app with Playwright at 1280×720 (projector) and 390×844 (phone), including the Freelancer tab with a scorecard and the ledger with several escrows. Fix anything clipped, overlapping, unreadable at projector distance, or causing horizontal scroll on the phone. Save before/after screenshots in `docs/screenshots/`.
 
-## After judging (remind the owner)
+## Phase 2 — failure drills (playbook P9 step 4), local only
 
-Delete the Gemini key (it was pasted in a chat), the Vercel deploy token `pactflow-deploy` and the GitHub token; enable 2FA on Vercel; rotate the testnet keys if the app stays up. The GitHub token expires in about 30 days — renew it if the app must keep working.
+Run each drill against the local stack and document it in `docs/drills.md` (what you did, what happened, pass/fail):
+(a) bad `FUJI_RPC_PRIMARY` → the server falls back to the next RPC; (b) a bogus `GEMINI_API_KEY` with `AUDIT_MOCK=0` → labelled cached scorecard, nothing written on-chain (check `getEscrow(id).auditCount` with `cast call`); (c) cancelled Face ID (Playwright virtual authenticator with `isUserVerified: false`) → escrow unchanged; (d) empty yield reserve (fresh local deploy without `fuji.sh reserve`) → release still succeeds with zero yield; (e) two escrows created at the same time → both succeed. Fix only what fails, following rule 5.
 
-## Hard rules
+## Phase 3 — monitoring for the judging week
 
-- Contracts and ABI frozen; the balance-invariant test must stay green.
-- Don't rewrite the tested playbook code (`web/lib/{chain,auditor,webauthn,fees,abi}.ts`, `web/app/api/*`) without a stated reason.
-- `AUDIT_MOCK` is local-only — never set it on Vercel; mock reports stay labelled `[MOCK AUDIT]`. Cached scorecards must always be real Gemini output, clearly labelled, and never written on-chain.
-- Passkeys are bound to `pactflow-pk.vercel.app`; never demo from preview URLs.
-- Show the exact command and get the owner's OK before any Fuji transaction (including running the live test scripts).
-- After each step: tsc, eslint, build, local golden path; commit with a clear message; push to `main` (Vercel redeploys); then check `/?ops=1` and give a short status: done, next, blockers.
+Add `.github/workflows/health.yml`: a schedule every 30 minutes plus `workflow_dispatch`, calling `https://pactflow-pk.vercel.app/api/health` with `curl` + `jq`. Fail the job when `ok` is not true or the relayer balance is below 0.1 AVAX (parse the number from `checks.relayer.detail`), so GitHub emails the owner. No secrets. Note in the report that scheduled workflows only run once this is merged to `main`.
+
+## Phase 4 — pitch materials
+
+1. From `docs/pitch.md`, build a five-slide deck as `docs/deck.md` (Markdown slides; one H1 per slide, speaker notes under each). Use only numbers from the table in `docs/pitch.md`, each with its source. Slide 3 must reference the Snowtrace three-way-split transaction.
+2. Polish the submission text in `docs/pitch.md` (≤150 words) and add a "Video: TODO (owner records)" line. Don't change any numbers.
+3. Write `docs/rehearsal.md`: a checklist for the owner's five Gate 8 rehearsals (pre-warm panel, Snowtrace tabs, fallback line if Gemini is slow, timing per act).
+
+## Phase 5 — UI enhancement (last phase; only start once phases 0–4 are done or time-boxed)
+
+Goal: make the app look like a polished product on a projector and a phone, without changing what it does. Ideas, in priority order:
+1. **Visual polish:** a consistent spacing/type scale; stronger hierarchy in the header (logo mark + name); readable money figures; consistent button styles and focus rings; good dark mode (check contrast ≥ 4.5:1 for text).
+2. **Escrow lifecycle stepper** on each ledger row (Funded → Audited → Released / Disputed → Resolved / Refunded) using the existing status data.
+3. **Scorecard presentation:** clearer pass/fail per criterion, a score bar, the deliverable hash collapsible, a "copy" button for hashes.
+4. **Loading and empty states:** skeletons while the ledger loads, friendly empty state, and an inline progress line for multi-step actions (the existing step texts stay).
+5. **Count-up animation** on the revenue counters when they change (respect `prefers-reduced-motion`).
+6. **Link previews:** favicon, `app/icon`, and Open Graph/Twitter metadata with a generated OG image (title, one-liner, "Live on Avalanche Fuji") so the submission link looks good when shared.
+7. **Accessibility:** labels on every input, `aria-live` for status messages, keyboard navigation through the tabs and ledger buttons.
+
+UI constraints — the test scripts select these, so **keep them exactly** (or update both scripts in the same commit and keep the checks equally strict):
+- Buttons: `Create my passkey with Face ID`, `Fund $…` (starts with "Fund $"), `Submit for AI audit`, `Release payment with Face ID`, `Dispute`, `Refund`, the tab buttons whose accessible names are `client` and `freelancer`, and the PR chips containing `PR #1`, `PR #2`, `PR #3`.
+- Labels: `Amount (test USDC)`, `Deadline (days)`, `Escrow #`, `GitHub pull request URL`, and a checkbox label containing `Shariah mode`.
+- Texts: `funded in` (with `#<id>`), `release confirmed in`, `dispute confirmed in`, `refund confirmed in`, `waiting for the client`, `Released automatically`, `INJECTION DETECTED`, the verdict chips `PASS` / `FAIL`, `Cached result from`.
+- Structure: each ledger row is an `<li>` containing a `<span>` whose text is exactly `#<id>`; the escrow-flow panel is a `<section>` that contains the freelancer tab button; the revenue counters are inside `<header>` and show GMV formatted like `$5,400.00`.
+- Keep the savings calculator's numbers identical ($173.75 / $87.62 at $5,000) and keep the footer QR and Compliance link.
+
+Commit each enhancement separately, with before/after screenshots in `docs/screenshots/`, and run the full check loop after each one.
+
+## Finish
+
+When everything is done (or time-boxed), make sure `night-build` is green and pushed, then complete `docs/NIGHT_REPORT.md` with:
+- a summary table of phases and results with commit hashes;
+- exactly what the owner should do in the morning: review the diff (`git diff main...night-build`), merge `night-build` into `main` (Vercel redeploys), then check `/?ops=1` on the live site and run one real Touch ID flow;
+- anything that needs the owner (decisions, failures, ideas you didn't implement);
+- reminders: record the backup video, submit on the Team1 hub before Nov 29; after judging delete the Gemini key, the Vercel deploy token and the GitHub token, enable 2FA on Vercel; the arbiter key is not available, so disputes can't be resolved unless the owner asks for a redeploy with a new arbiter.
+
+Then stop.
