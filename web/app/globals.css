@@ -100,9 +100,12 @@ select {
 }
 
 .pf-grid-backdrop {
+  background-color: var(--background);
   background-image:
     radial-gradient(64rem 34rem at 15% -8%, var(--accent-glow), transparent 60%),
     radial-gradient(50rem 28rem at 88% -6%, rgba(14, 165, 233, 0.08), transparent 60%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 /* Mobile-first font calibration and touch ergonomics (prevent iOS focus auto-zoom). */

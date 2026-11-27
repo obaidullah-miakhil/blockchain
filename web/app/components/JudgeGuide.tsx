@@ -93,11 +93,11 @@ export function JudgeGuide() {
           </button>
         </div>
 
-        <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
           {STEPS.map((s) => (
             <li
               key={s.t}
-              className="flex flex-col rounded-xl border border-zinc-200/80 bg-white/90 p-3 shadow-2xs dark:border-white/10 dark:bg-white/[0.04]"
+              className="flex w-[80%] shrink-0 snap-start flex-col rounded-xl border border-zinc-200/80 bg-white/90 p-3 shadow-2xs sm:w-auto dark:border-white/10 dark:bg-white/[0.04]"
             >
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 font-mono text-xs font-bold text-emerald-700 dark:text-emerald-300">

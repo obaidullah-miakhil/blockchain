@@ -530,10 +530,10 @@ export function EscrowFlow({
 
   const stage = !vault ? 1 : tab === 'client' && !escrowId ? 2 : tab === 'freelancer' ? 3 : 2;
   const pipeline = [
-    { n: 1, label: 'Passkey' },
-    { n: 2, label: 'Fund' },
-    { n: 3, label: 'AI Audit' },
-    { n: 4, label: 'Settle' },
+    { n: 1, short: 'Key', full: 'Passkey' },
+    { n: 2, short: 'Fund', full: 'Fund' },
+    { n: 3, short: 'Audit', full: 'AI Audit' },
+    { n: 4, short: 'Settle', full: 'Settle' },
   ];
 
   return (
@@ -541,9 +541,9 @@ export function EscrowFlow({
       aria-label="Settlement studio"
       className="pf-enter flex flex-col gap-4 rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-xs dark:border-white/10 dark:bg-[#0e1513]/95"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-200/70 pb-3 dark:border-white/10">
+      <div className="flex items-center justify-between gap-1.5 border-b border-zinc-200/70 pb-3 sm:gap-2 dark:border-white/10">
         {pipeline.map((p, idx) => (
-          <div key={p.n} className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div key={p.n} className={`flex min-w-0 items-center gap-1.5 ${idx < pipeline.length - 1 ? 'flex-1' : 'shrink-0'}`}>
             <span
               className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold ${
                 stage >= p.n
@@ -553,10 +553,11 @@ export function EscrowFlow({
             >
               {p.n}
             </span>
-            <span className={`truncate text-xs font-medium ${stage >= p.n ? 'text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
-              {p.label}
+            <span className={`whitespace-nowrap text-xs font-medium ${stage >= p.n ? 'text-zinc-900 dark:text-white' : 'text-zinc-500 dark:text-zinc-400'}`}>
+              <span className="sm:hidden">{p.short}</span>
+              <span className="hidden sm:inline">{p.full}</span>
             </span>
-            {idx < pipeline.length - 1 && <span className="h-px flex-1 bg-zinc-200 dark:bg-white/10" aria-hidden="true" />}
+            {idx < pipeline.length - 1 && <span className="h-px min-w-2 flex-1 bg-zinc-200 dark:bg-white/10" aria-hidden="true" />}
           </div>
         ))}
       </div>

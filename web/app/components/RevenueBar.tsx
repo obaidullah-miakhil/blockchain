@@ -127,8 +127,8 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
   }, [refreshKey, showMetrics]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 text-zinc-900 backdrop-blur-xl dark:border-white/10 dark:bg-[#090f0d]/85 dark:text-zinc-100">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3">
+    <header className="relative z-30 border-b border-zinc-200/80 bg-white/88 text-zinc-900 backdrop-blur-xl md:sticky md:top-0 dark:border-white/10 dark:bg-[#090f0d]/88 dark:text-zinc-100">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-2.5 sm:gap-3 sm:py-3">
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
           <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-xl focus-visible:outline-emerald-500">
             <span
@@ -206,7 +206,7 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
         </div>
 
         {/* Mobile page links strip so navigation stays 1-tap reachable on narrow screens */}
-        <nav aria-label="Mobile page navigation" className="flex items-center gap-1.5 overflow-x-auto pb-0.5 md:hidden">
+        <nav aria-label="Mobile page navigation" className="grid grid-cols-3 gap-1.5 md:hidden">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -214,7 +214,7 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
                 key={item.href}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`whitespace-nowrap rounded-xl py-1.5 text-center text-xs font-semibold transition-all ${
                   active
                     ? 'bg-emerald-600 text-white shadow-xs dark:bg-emerald-500 dark:text-zinc-950'
                     : 'border border-zinc-200/90 bg-zinc-100/70 text-zinc-700 dark:border-white/10 dark:bg-white/[0.05] dark:text-zinc-300'
@@ -224,9 +224,6 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
               </Link>
             );
           })}
-          <span className="ml-auto whitespace-nowrap rounded-xl bg-zinc-100 px-2.5 py-1.5 text-xs font-medium text-zinc-600 dark:bg-white/[0.05] dark:text-zinc-400">
-            Mobile view
-          </span>
         </nav>
 
         {showMetrics && (
