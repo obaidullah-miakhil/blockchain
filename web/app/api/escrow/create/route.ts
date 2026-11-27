@@ -17,6 +17,8 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: `Daily limit reached (${MAX_PER_IP_PER_DAY} demo escrows per visitor).${SHARED}` }, { status: 429 });
   const b = (await req.json()) as { amountUsd: number; spec: string; x: Hex; y: Hex; yieldOn?: boolean; days?: number };
   if (!(b.amountUsd >= 10 && b.amountUsd <= 10_000)) return Response.json({ ok: false, error: 'amount must be $10–$10,000' }, { status: 400 });
+  const days = b.days ?? 14;
+  if (!(days > 0 && days <= 365)) return Response.json({ ok: false, error: 'deadline must be between 0 and 365 days' }, { status: 400 });
   const amount = parseUnits(String(b.amountUsd), 6);
   const wallet = relayerWallet();
   const me = wallet.account.address;
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
     };
     await go(TUSDC, usdcAbi, 'faucet', [me, amount]);                // testnet stand-in for the client's USDC deposit
     await go(TUSDC, usdcAbi, 'approve', [ESCROW, amount]);
-    const deadline = BigInt(Math.floor(Date.now() / 1000) + (b.days ?? 14) * 86400);
+    const deadline = BigInt(Math.floor(Date.now() / 1000) + Math.round(days * 86400)); // whole seconds: fractional days are allowed
     const { hash, result } = await go(ESCROW, escrowAbi, 'createEscrow', [
       process.env.DEMO_FREELANCER_ADDRESS as Hex, process.env.DEMO_CLIENT_REFUND_ADDRESS as Hex, TUSDC, amount,
       keccak256(toHex(b.spec)), b.x, b.y, deadline, b.yieldOn ?? true,
