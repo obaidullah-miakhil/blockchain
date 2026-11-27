@@ -8,15 +8,15 @@ Read this first, then `CLAUDE.md` (working rules) and the playbook `docs/PactFlo
 |---|---|---|
 | P2 spec + demo material | ✅ Done | `docs/demo-spec.md`; demo repo PRs #1–#3 open at https://github.com/obaidullah-miakhil/pactflow-demo-client |
 | P3 contracts + tests (Gate 3, ABI frozen) | ✅ Done | `contracts/test-e2e`: **21 passed, 0 failed**; `forge build` clean (solc 0.8.24, OZ 5.6.1); `web/lib/abi.ts` generated |
-| P4 Fuji deploy + verify | ⛔ Blocked — no test AVAX | Script ready and dry-run locally: `contracts/script/fuji.sh` |
-| P5 Gemini auditor | 🟡 Code done, untested with Gemini | No API key yet. A labelled **mock auditor** (`AUDIT_MOCK=1`) is used for local tests only |
+| P4 Fuji deploy + verify | ✅ Done | Escrow `0x7CE97e01159C024b1671603513C33497C900A2Ff`, tUSDC `0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55` — both Verified; $1,000 reserve; pre-seed escrow #1; smoke escrow #2 split $198/$1.50/$0.50 on Fuji |
+| P5 Gemini auditor | ✅ Calibrated | `web/scripts/calibrate.mts`: 15/15 as expected, median 1.8 s, `GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash`; code-level injection guard added |
 | P6 passkeys + calculator | 🟡 Code done | Calculator reproduces the section-A table exactly; passkeys tested with a virtual authenticator, not yet on real devices / production domain |
 | P7 relayer + golden path | 🟡 Passes **locally** | `web/scripts/golden-path.mjs`: **15 passed, 0 failed** on the local dummy-money stack |
 | P8 cockpit UI | 🟡 Core done | Revenue bar, savings, client/freelancer flow, ledger, `/lab`. Missing: `?ops=1` pre-warm panel, cached-audit fallback, QR code |
 | P9 hardening / judge mode | ⏳ Not started | |
 | P10 pitch / video / submission | ⏳ Not started | Submissions close **Nov 29, 2026** |
 
-Nothing is live on Fuji or Vercel yet. README must not claim otherwise.
+Live: https://pactflow-pk.vercel.app (Vercel project `pactflow-pk`, root `web`, auto-deploys from `main`). Server env vars are set in Vercel. The ARBITER and DEPLOYER private keys exist only in the original cloud session — back them up or, if lost, redeploy with a new ARBITER (disputes can't be resolved without it).
 
 ## Run everything locally with dummy money (no AVAX, no Gemini key)
 
