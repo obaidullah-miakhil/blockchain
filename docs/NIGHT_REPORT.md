@@ -1,0 +1,22 @@
+# PactFlow PK — Night Build Report (Nov 28, 2026)
+
+Branch: `night-build` (branched from `origin/main` at `176149b`). No Fuji transactions executed; all testing ran on the local dummy-money stack (`anvil` chain ID `43113`, `AUDIT_MOCK=1`, offline PR fixtures).
+
+## Phase 0 — Baseline results (02:38 PKT)
+
+- **Tools:** `node v26.12.0`, `forge 1.10.1-Homebrew`, `anvil 1.10.1-Homebrew`, `cast 1.10.1-Homebrew`, `jq-1.7.1-apple`
+- **Contracts E2E (`contracts/test-e2e`):** **21 passed, 0 failed** (`MockUSDC` 5,023 B, `PactFlowEscrow` 12,455 B; Face ID release gas on local Foundry 1.10.1 anvil: `150562`)
+- **Web build checks (`web/`):** `npx next typegen`, `npx tsc --noEmit`, `npx eslint .`, `npm run build` — **all passed cleanly**
+- **macOS portability fix before local stack run:** `contracts/script/fuji.sh` line 13 (`setenv()`) used GNU-only `sed -i "s|...|...|"` which failed on macOS BSD `sed` (`sed: eb/.env.development.local: No such file or directory`). Updated to portable `sed -i.bak ... && rm -f "$ENV_FILE.bak"`.
+- **Local stack E2E:**
+  - `web/scripts/golden-path.mjs`: **15 passed, 0 failed**
+  - `web/scripts/dispute-refund.mjs`: **13 passed, 0 failed**
+- **Live read-only check (`https://pactflow-pk.vercel.app`):**
+  - `/`, `/compliance`, `/lab`, `/?ops=1`, `/api/health`: all HTTP `200`
+  - `GET /api/health`: `{"ok":true}` at `2026-11-27T21:30:29.316Z` — `rpc` block `61733065` (124 ms), `relayer` `0.3300 AVAX`, `auditor` `0.0500 AVAX`, `contract` yield reserve `$999.99988`, `9` escrows, revenue `$46.350022`, `github` `4980/5000` requests left, `gemini` configured (`gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.6-flash`).
+
+## Task log
+
+| Time (PKT) | Phase / Task | Result | Commit | Owner decisions / notes |
+|---|---|---|---|---|
+| 02:38 | Phase 0 — Baseline verification & macOS `fuji.sh` `sed` fix | Pass (`21/21`, `15/15`, `13/13`, live health `ok:true`) | pending | Fixed GNU-only `sed -i` in `contracts/script/fuji.sh` (`sed -i.bak` + cleanup) so `local-chain.sh` works on macOS too; review diff in morning |

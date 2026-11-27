@@ -10,7 +10,7 @@ VERIFIER=https://api.routescan.io/v2/network/testnet/evm/43113/etherscan
 CIRCLE_USDC=0x5425890298aed601595a70AB815c96711a31Bc65
 SPEC_HASH=$(cast keccak "$(cat docs/demo-spec.md)")
 setenv() { # setenv NAME VALUE → writes/replaces NAME=VALUE in web/.env.local
-  if grep -q "^$1=" "$ENV_FILE"; then sed -i "s|^$1=.*|$1=$2|" "$ENV_FILE"; else echo "$1=$2" >> "$ENV_FILE"; fi
+  if grep -q "^$1=" "$ENV_FILE"; then sed -i.bak "s|^$1=.*|$1=$2|" "$ENV_FILE" && rm -f "$ENV_FILE.bak"; else echo "$1=$2" >> "$ENV_FILE"; fi
 }
 tx() {
   local j; j=$(cast send "$@" --rpc-url "$FUJI" --json)
