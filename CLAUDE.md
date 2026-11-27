@@ -24,3 +24,8 @@ The build plan is `docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf` (10 phases, 
 - Forge build: `cd contracts && forge install OpenZeppelin/openzeppelin-contracts@v5.6.1 --no-git && forge build`
 - ABI export (from `contracts/test-e2e` after compiling): Phase 3 step 5 → `web/lib/abi.ts`
 - Web: `cd web && npx tsc --noEmit && npm run build`
+
+## Environment notes
+- Cloud environment `blockchain` installs Foundry (official GitHub release) and runs `npm i` in `contracts/test-e2e` and `web` at startup.
+- `npx tsc --noEmit` needs Next's generated types first: run `npx next typegen` (or `npm run build`) once.
+- Gas measured on local anvil is higher than on Fuji (no P256VERIFY precompile locally); quote Fuji numbers on stage.

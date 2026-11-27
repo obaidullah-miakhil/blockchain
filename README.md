@@ -16,7 +16,11 @@ TBD — judge mode is not live yet.
 
 ```bash
 cd contracts/test-e2e && npm i && npm test   # → 21 passed, 0 failed (needs anvil on PATH or ANVIL_BIN)
+cd contracts && forge install OpenZeppelin/openzeppelin-contracts@v5.6.1 --no-git && forge build
 ```
+
+Verified locally on Nov 27, 2026: 21 passed, 0 failed (Foundry 1.5.1 anvil); `forge build` clean with solc 0.8.24 — PactFlowEscrow 12,455 B, MockUSDC 5,023 B runtime bytecode.
+Local anvil has no P-256 precompile, so the Face ID release used ~391k gas there (OpenZeppelin's Solidity fallback); on Fuji, ACP-204 should bring it to ~150k — to be measured in Phase 4.
 
 ## Proof txs: escrow funded · AI audit pass · Face ID release (3-way split) · injection caught · pre-seeded yield
 
