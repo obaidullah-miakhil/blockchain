@@ -131,43 +131,87 @@ function saveCached(prUrl: string, c: Cached) {
   } catch { /* storage blocked: the shipped snapshots still work */ }
 }
 
+function CopyHash({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch { /* clipboard unavailable */ }
+  }
+  return (
+    <div className="flex items-center justify-between gap-2 rounded-lg bg-zinc-50 px-2.5 py-1.5 dark:bg-zinc-800/70">
+      <div className="min-w-0">
+        <div className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{label}</div>
+        <div className="break-all font-mono text-xs text-zinc-800 dark:text-zinc-200">{value}</div>
+      </div>
+      <button
+        type="button"
+        onClick={copy}
+        className="shrink-0 cursor-pointer rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+      >
+        {copied ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+  );
+}
+
 function Scorecard({ r, cachedAt }: { r: Omit<Cached, 'at'> & Partial<AuditRes>; cachedAt?: string }) {
   const { report } = r;
+  const pct = Math.max(0, Math.min(100, report.score));
   return (
-    <div className={`flex flex-col gap-2 rounded-xl border p-3 ${cachedAt ? 'border-dashed border-amber-400' : 'border-zinc-200 dark:border-zinc-800'}`}>
+    <div className={`flex flex-col gap-3 rounded-xl border p-3.5 ${cachedAt ? 'border-dashed border-amber-400 bg-amber-50/30 dark:bg-amber-950/10' : 'border-zinc-200 dark:border-zinc-800'}`}>
       {cachedAt && (
-        <p className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+        <p className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-xs font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
           Cached result from {new Date(cachedAt).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} — the live
           auditor didn’t answer in time, so nothing was written on-chain and the funds are unchanged.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={`rounded-full px-3 py-1 text-sm font-bold ${report.passed ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
-          {report.passed ? 'PASS' : 'FAIL'}
-        </span>
-        <span className="font-mono text-sm">score {report.score}/100</span>
-        {report.injectionDetected && (
-          <span className="animate-pulse rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700 dark:bg-red-500/20 dark:text-red-300">
-            INJECTION DETECTED
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`rounded-full px-3 py-1 text-sm font-bold ${report.passed ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
+            {report.passed ? 'PASS' : 'FAIL'}
           </span>
-        )}
+          <span className="font-mono text-sm font-semibold tabular-nums">score {report.score}/100</span>
+          {report.injectionDetected && (
+            <span className="animate-pulse rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700 dark:bg-red-500/20 dark:text-red-300">
+              INJECTION DETECTED
+            </span>
+          )}
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Audit score">
+          <div className={`h-full rounded-full transition-all duration-300 ${report.passed ? 'bg-emerald-600' : 'bg-red-600'}`} style={{ width: `${pct}%` }} />
+        </div>
       </div>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2">
         {report.criteria.map((c, i) => (
-          <li key={i} className="text-sm">
-            <span className={c.met ? 'text-emerald-600' : 'text-red-600'}>{c.met ? '✓' : '✗'}</span> {c.criterion}
-            <div className="ml-4 text-xs text-zinc-500">{c.evidence}</div>
+          <li
+            key={i}
+            className={`rounded-lg border px-2.5 py-2 text-sm ${c.met ? 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-900/50 dark:bg-emerald-950/20' : 'border-red-200/80 bg-red-50/40 dark:border-red-900/50 dark:bg-red-950/20'}`}
+          >
+            <div className="font-medium text-zinc-900 dark:text-zinc-100">
+              <span className={`mr-1.5 font-bold ${c.met ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{c.met ? '✓' : '✗'}</span>{' '}
+              {c.criterion}
+            </div>
+            <div className="mt-0.5 pl-5 text-xs text-zinc-600 dark:text-zinc-300">{c.evidence}</div>
           </li>
         ))}
       </ul>
-      <p className="text-sm text-zinc-700 dark:text-zinc-300">{report.summary}</p>
-      <div className="break-all font-mono text-xs text-zinc-600 dark:text-zinc-400">deliverable SHA-256 {r.deliverableSha256}</div>
+      <p className="text-sm text-zinc-700 dark:text-zinc-200">{report.summary}</p>
+      <details className="rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs dark:border-zinc-800">
+        <summary className="cursor-pointer font-medium text-zinc-700 dark:text-zinc-300">Deliverable & verdict hashes</summary>
+        <div className="mt-2 flex flex-col gap-2">
+          <CopyHash value={r.deliverableSha256} label="deliverable SHA-256" />
+          {!cachedAt && r.txHash && <CopyHash value={r.txHash} label="verdict tx hash" />}
+        </div>
+      </details>
       {!cachedAt && r.explorer && (
         <p className="text-sm">
           {r.released
             ? <>Released automatically: freelancer received ${(Number(r.released.freelancerNet) / 1e6).toFixed(2)}. </>
             : report.passed ? <>Verdict recorded; waiting for the client’s Face ID release. </> : <>Funds stay in escrow; fix and resubmit. </>}
-          <a className="text-emerald-700 underline dark:text-emerald-400" href={r.explorer} target="_blank" rel="noreferrer">Verdict on Snowtrace ↗</a>
+          <a className="font-medium text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300" href={r.explorer} target="_blank" rel="noreferrer">Verdict on Snowtrace ↗</a>
         </p>
       )}
     </div>
