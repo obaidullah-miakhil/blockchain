@@ -26,4 +26,14 @@ Local anvil has no P-256 precompile, so the Face ID release used ~391k gas there
 
 TBD — not deployed to Fuji yet.
 
+## Run it locally (dummy money, no AVAX or API keys)
+
+```bash
+bash scripts/local-chain.sh            # anvil + contracts + yield reserve + pre-seeded escrow
+cd web && npm i && npm run dev         # http://localhost:3000 (labelled mock auditor, local only)
+node web/scripts/golden-path.mjs       # browser E2E of the golden path → 15 passed, 0 failed
+```
+
+Status and runbook: [docs/HANDOVER.md](docs/HANDOVER.md).
+
 ## Built with Gemini + Google Antigravity · ACP-204 secp256r1 · OpenZeppelin WebAuthn

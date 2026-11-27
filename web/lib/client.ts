@@ -9,6 +9,8 @@ export const deployed = Boolean(ESCROW && /^0x[0-9a-fA-F]{40}$/.test(ESCROW));
 export const pc = createPublicClient({
   chain: avalancheFuji,
   transport: fallback([
+    // NEXT_PUBLIC_RPC_URL points the browser at a local anvil for dummy-money testing (scripts/local-chain.sh)
+    ...(process.env.NEXT_PUBLIC_RPC_URL ? [http(process.env.NEXT_PUBLIC_RPC_URL)] : []),
     http('https://api.avax-test.network/ext/bc/C/rpc'),
     http('https://avalanche-fuji-c-chain-rpc.publicnode.com'),
   ]),

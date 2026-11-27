@@ -29,13 +29,16 @@ async function loadRows(): Promise<Row[]> {
   for (let i = n; i >= 1n && ids.length < MAX_ROWS; i--) ids.push(i);
   if (PRESEED && !ids.includes(BigInt(PRESEED)) && BigInt(PRESEED) <= n) ids.push(BigInt(PRESEED));
   if (!ids.length) return [];
-  const res = await pc.multicall({
-    allowFailure: false,
-    contracts: ids.flatMap((id) => [
-      { ...base, functionName: 'getEscrow', args: [id] } as const,
-      { ...base, functionName: 'accruedYield', args: [id] } as const,
-    ]),
-  });
+  const contracts = ids.flatMap((id) => [
+    { ...base, functionName: 'getEscrow', args: [id] } as const,
+    { ...base, functionName: 'accruedYield', args: [id] } as const,
+  ]);
+  // Multicall3 exists on Fuji; a fresh local anvil has none, so fall back to individual reads.
+  const res: unknown[] = await pc.multicall({ allowFailure: false, contracts }).catch(() =>
+    Promise.all(ids.flatMap((id) => [
+      pc.readContract({ ...base, functionName: 'getEscrow', args: [id] }),
+      pc.readContract({ ...base, functionName: 'accruedYield', args: [id] }),
+    ])));
   return ids.map((id, i) => {
     const e = res[i * 2] as { status: number; principal: bigint; deadline: bigint; yieldOn: boolean; auditCount: number; clientKeyX: string; freelancer: string };
     return {
@@ -50,6 +53,7 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
   const [err, setErr] = useState<string | null>(null);
   const [bump, setBump] = useState(0);
   const [now, setNow] = useState(0n);
+  const [done, setDone] = useState<Record<string, { action: string; explorer: string; seconds: number }>>({});
 
   useEffect(() => {
     if (!deployed) return;
@@ -60,6 +64,10 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
     return () => { stop = true; clearInterval(t); };
   }, [refreshKey, bump]);
 
+  const confirmed = (id: bigint, action: string, x: { explorer: string; seconds: number }) => {
+    setDone((d) => ({ ...d, [id.toString()]: { action, ...x } }));
+    setBump((b) => b + 1);
+  };
   const sorted = rows ? [...rows].sort((a, b) => (PRESEED && a.id === BigInt(PRESEED) ? -1 : PRESEED && b.id === BigInt(PRESEED) ? 1 : 0)) : [];
 
   return (
@@ -89,12 +97,17 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
                 <span>audits {r.auditCount}</span>
                 <span>payee <a className="underline" href={snowtrace('address', r.freelancer)} target="_blank" rel="noreferrer">{short(r.freelancer)}</a></span>
               </div>
+              {done[r.id.toString()] && (
+                <a href={done[r.id.toString()].explorer} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-emerald-700 underline dark:text-emerald-400">
+                  {done[r.id.toString()].action} confirmed in {done[r.id.toString()].seconds.toFixed(1)} s · Snowtrace ↗
+                </a>
+              )}
               {mine && open && (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <PasskeyAction compact action="release" id={r.id} credentialId={vault!.credentialId} onDone={() => setBump((b) => b + 1)} />
-                  <PasskeyAction compact action="dispute" id={r.id} credentialId={vault!.credentialId} onDone={() => setBump((b) => b + 1)} />
+                  <PasskeyAction compact action="release" id={r.id} credentialId={vault!.credentialId} onDone={(x) => confirmed(r.id, 'release', x)} />
+                  <PasskeyAction compact action="dispute" id={r.id} credentialId={vault!.credentialId} onDone={(x) => confirmed(r.id, 'dispute', x)} />
                   {st === 'Funded' && now > 0n && now >= r.deadline && (
-                    <PasskeyAction compact action="refund" id={r.id} credentialId={vault!.credentialId} onDone={() => setBump((b) => b + 1)} />
+                    <PasskeyAction compact action="refund" id={r.id} credentialId={vault!.credentialId} onDone={(x) => confirmed(r.id, 'refund', x)} />
                   )}
                 </div>
               )}

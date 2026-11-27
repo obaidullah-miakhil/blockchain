@@ -1,0 +1,65 @@
+# PactFlow PK — handover (Nov 27, 2026)
+
+Read this first, then `CLAUDE.md` (working rules) and the playbook `docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf`.
+
+## Status
+
+| Phase / gate | State | Evidence |
+|---|---|---|
+| P2 spec + demo material | ✅ Done | `docs/demo-spec.md`; demo repo PRs #1–#3 open at https://github.com/obaidullah-miakhil/pactflow-demo-client |
+| P3 contracts + tests (Gate 3, ABI frozen) | ✅ Done | `contracts/test-e2e`: **21 passed, 0 failed**; `forge build` clean (solc 0.8.24, OZ 5.6.1); `web/lib/abi.ts` generated |
+| P4 Fuji deploy + verify | ⛔ Blocked — no test AVAX | Script ready and dry-run locally: `contracts/script/fuji.sh` |
+| P5 Gemini auditor | 🟡 Code done, untested with Gemini | No API key yet. A labelled **mock auditor** (`AUDIT_MOCK=1`) is used for local tests only |
+| P6 passkeys + calculator | 🟡 Code done | Calculator reproduces the section-A table exactly; passkeys tested with a virtual authenticator, not yet on real devices / production domain |
+| P7 relayer + golden path | 🟡 Passes **locally** | `web/scripts/golden-path.mjs`: **15 passed, 0 failed** on the local dummy-money stack |
+| P8 cockpit UI | 🟡 Core done | Revenue bar, savings, client/freelancer flow, ledger, `/lab`. Missing: `?ops=1` pre-warm panel, cached-audit fallback, QR code |
+| P9 hardening / judge mode | ⏳ Not started | |
+| P10 pitch / video / submission | ⏳ Not started | Submissions close **Nov 29, 2026** |
+
+Nothing is live on Fuji or Vercel yet. README must not claim otherwise.
+
+## Run everything locally with dummy money (no AVAX, no Gemini key)
+
+Prereqs: Node 20+, Foundry (`forge`, `anvil`, `cast`), `jq`.
+
+```bash
+cd contracts/test-e2e && npm i && npm test          # 21 passed, 0 failed
+cd contracts && forge install OpenZeppelin/openzeppelin-contracts@v5.6.1 --no-git && forge build
+cd web && npm i
+bash scripts/local-chain.sh                          # repo root: anvil (chain id 43113) + deploy + reserve + pre-seed
+cd web && npm run dev                                # http://localhost:3000
+node web/scripts/golden-path.mjs                     # browser E2E (needs: npm i -D playwright && npx playwright install chromium)
+```
+
+How the local stack works:
+- `scripts/local-chain.sh` starts anvil with **chain id 43113** so the app's Fuji-typed viem clients work unchanged, deploys with the same `contracts/script/fuji.sh` (`SKIP_VERIFY=1`), funds a $1,000 yield reserve and a $5,000 pre-seed escrow, and writes `web/.env.development.local` (git-ignored; Next loads it ahead of `.env.local` in dev). Keys are anvil's public dev keys — worthless.
+- `AUDIT_MOCK=1` swaps Gemini for `web/lib/auditor-mock.ts`: deterministic rules, every report labelled `[MOCK AUDIT]`, refuses to run on Vercel. `AUDIT_PR_FIXTURES=../demo/pr-fixtures` makes it read the three demo PRs from disk (refresh with `bash scripts/fetch-pr-fixtures.sh`).
+- `NEXT_PUBLIC_RPC_URL` points the browser at anvil.
+- Caution: `web/lib/chain.ts` always lists the public Fuji RPC as a fallback. If the local RPC errors, a server transaction can silently go to real Fuji instead. Keep anvil running while the dev server is up.
+
+## Going live on Fuji (when test AVAX is available)
+
+1. Generate fresh testnet wallets: `cast wallet new` × DEPLOYER, AUDITOR, RELAYER, ARBITER, TREASURY, DEMO_FREELANCER, DEMO_CLIENT_REFUND. Put them in `web/.env.local` using the names in `.env.example` plus `*_ADDRESS` and `DEPLOYER_PRIVATE_KEY` (see `contracts/script/fuji.sh`). Wallets generated in the earlier cloud session are unfunded and not carried over — don't look for them.
+2. Fund from https://go.team1.network/faucet: RELAYER ≥ 1.5 AVAX, DEPLOYER 0.5, AUDITOR 0.3, ARBITER 0.1 (ask Team1 mentors for a coupon).
+3. From the repo root, **with the owner's OK for each**: `bash contracts/script/fuji.sh deploy` → `reserve` → `preseed` → `smoke`, then `status`. Check the Snowtrace "Verified" badge and the $198.00 / $1.50 / $0.50 split.
+4. Measure gas of a real Face ID release on Fuji (local anvil shows ~391k because it lacks the P-256 precompile; the playbook expects ~150k).
+5. Gemini: key from https://aistudio.google.com/apikey into `GEMINI_API_KEY`, confirm the current Flash model ID in AI Studio → `GEMINI_MODEL`. Calibrate (P5 step 5): each demo PR 5×; #1 must pass 5/5, #2 and #3 must fail 5/5.
+6. Vercel: import the GitHub repo, **root directory `web`**, add the env vars from X3 (never `AUDIT_MOCK`), deploy to the permanent production domain (e.g. `pactflow-pk.vercel.app`). Passkeys are bound to that hostname.
+
+## Key decisions and deviations from the playbook
+
+- Judging (event page) is **Technical execution 40%**, Innovation 20%, Ecosystem impact 20%, Real-world problem 20% — not "revenue first". Teams are 1–3.
+- `contracts/foundry.toml` matches the playbook's Phase 3 block exactly (no `[rpc_endpoints]`).
+- `web/tsconfig.json` target is ES2020 (BigInt literals in `webauthn.ts`).
+- Passkey RP display name changed from `AegisAgent` to `PactFlow PK` (owner approved; display only).
+- Ledger falls back from Multicall3 to individual reads (Multicall3 doesn't exist on a fresh anvil).
+- forge-lint style notes (`asm-keccak256`, `screaming-snake-case-immutable`) are intentionally not "fixed": the ABI and contracts are frozen.
+
+## File map (what's new beyond the playbook code)
+
+- `contracts/script/fuji.sh` — deploy / verify / reserve / smoke / preseed / status
+- `scripts/local-chain.sh`, `scripts/fetch-pr-fixtures.sh` — local dummy-money stack
+- `web/lib/client.ts` (browser chain reads + passkey vault), `web/lib/demo.ts` (demo spec), `web/lib/auditor-mock.ts`
+- `web/app/components/*` — cockpit UI; `web/app/lab/page.tsx` — passkey lab
+- `web/scripts/golden-path.mjs` — browser E2E of Phase 7.4
+- `demo/pactflow-demo-client/` — source of the demo repo and its PRs; `demo/pr-fixtures/` — offline PR snapshots
