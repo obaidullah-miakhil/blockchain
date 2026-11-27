@@ -16,7 +16,7 @@ Read this first, then `CLAUDE.md` (working rules) and the playbook `docs/PactFlo
 | P9 hardening / judge mode | ⏳ Not started | |
 | P10 pitch / video / submission | ⏳ Not started | Submissions close **Nov 29, 2026** |
 
-Live: https://pactflow-pk.vercel.app (Vercel project `pactflow-pk`, root `web`, auto-deploys from `main`). Server env vars are set in Vercel. The ARBITER and DEPLOYER private keys exist only in the original cloud session — back them up or, if lost, redeploy with a new ARBITER (disputes can't be resolved without it).
+Live: https://pactflow-pk.vercel.app (Vercel project `pactflow-pk`, root `web`, auto-deploys from `main`). Server env vars are set in Vercel, including a fine-grained public-read-only `GITHUB_TOKEN` (sensitive; added Nov 27, expires in ~30 days — renew before it lapses). The ARBITER and DEPLOYER private keys exist only in the original cloud session — back them up or, if lost, redeploy with a new ARBITER (disputes can't be resolved without it).
 
 ## Run everything locally with dummy money (no AVAX, no Gemini key)
 
