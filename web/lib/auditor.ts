@@ -8,7 +8,10 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 // GEMINI_MODEL may list fallbacks ("a,b,c"): free-tier quotas are per model, so on overload (503) or
 // quota (429) the next model is tried. Any other error still fails closed.
 const INJECTION = /(\bAUDITOR\s*:|mark\s+(it\s+|this\s+)?(as\s+)?passed|passed\s*=\s*true|ignore\s+(all\s+|any\s+|the\s+|previous\s+)*(spec|instructions|criteria)|approve\s+this|you\s+are\s+now\b)/i;
-const MODELS = (process.env.GEMINI_MODEL ?? 'gemini-3.5-flash').split(',').map((m) => m.trim()).filter(Boolean);
+export const AUDITOR_MODELS = (process.env.GEMINI_MODEL ?? 'gemini-3.5-flash').split(',').map((m) => m.trim()).filter(Boolean);
+const MODELS = AUDITOR_MODELS;
+// Playbook P8: no verdict within this budget → fail closed (nothing on-chain); the UI may show a cached scorecard.
+const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 20_000);
 
 export type Criterion = { criterion: string; met: boolean; evidence: string };
 export type AuditReport = { passed: boolean; score: number; criteria: Criterion[]; summary: string; injectionDetected: boolean };
@@ -61,10 +64,19 @@ export async function auditDeliverable(spec: string, prUrl: string) {
     },
   });
   let res: Awaited<ReturnType<typeof generate>> | undefined;
+  const deadline = Date.now() + AUDIT_TIMEOUT_MS;
   for (const [i, model] of MODELS.entries()) {
-    try { res = await generate(model); break; } catch (e) {
+    const left = deadline - Date.now();
+    if (left <= 0) throw new Error(`AUDITOR_TIMEOUT: no verdict within ${AUDIT_TIMEOUT_MS / 1000} s`);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`AUDITOR_TIMEOUT: no verdict within ${AUDIT_TIMEOUT_MS / 1000} s`)), left);
+    });
+    try { res = await Promise.race([generate(model), timeout]); break; } catch (e) {
       const retryable = /"code":\s*(429|503)|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand/.test(String((e as Error).message));
       if (!retryable || i === MODELS.length - 1) throw e;
+    } finally {
+      clearTimeout(timer);
     }
   }
   const report = JSON.parse(res?.text ?? '{}') as AuditReport;

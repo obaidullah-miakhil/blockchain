@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { DEMO_SPEC } from '../../lib/demo';
 import { deployed, postJson, type Vault } from '../../lib/client';
 import { enrollPasskey } from '../../lib/webauthn';
+import snapshots from '../../lib/audit-snapshots.json';
 
 type Criterion = { criterion: string; met: boolean; evidence: string };
 type AuditRes = {
@@ -102,10 +103,44 @@ function ClientTab({ vault, setVault, spec, setSpec, onCreated }: {
   );
 }
 
-function Scorecard({ r }: { r: AuditRes }) {
+type Cached = { report: AuditRes['report']; deliverableSha256: string; at: string };
+
+const DEMO_PRS = [
+  { n: 1, label: 'PR #1 · meets the spec' },
+  { n: 2, label: 'PR #2 · no tests' },
+  { n: 3, label: 'PR #3 · hidden injection' },
+] as const;
+const prLink = (n: number) => `https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/${n}`;
+
+// Errors that mean "the AI didn't answer" (not "your input is wrong"): only these may show a cached scorecard.
+const AUDITOR_DOWN = /AUDITOR_TIMEOUT|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|quota|"code":\s*(429|503)|HTTP 50[0-9]/i;
+const CACHE_KEY = 'pactflow.audits.v1';
+
+function loadCached(prUrl: string): Cached | null {
+  let local: Cached | undefined;
+  try { local = (JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, Cached>)[prUrl]; } catch { /* storage blocked */ }
+  const shipped = (snapshots as Record<string, Cached>)[prUrl];
+  if (!local) return shipped ?? null;
+  if (!shipped) return local;
+  return local.at > shipped.at ? local : shipped;
+}
+function saveCached(prUrl: string, c: Cached) {
+  try {
+    const all = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Record<string, Cached>;
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...all, [prUrl]: c }));
+  } catch { /* storage blocked: the shipped snapshots still work */ }
+}
+
+function Scorecard({ r, cachedAt }: { r: Omit<Cached, 'at'> & Partial<AuditRes>; cachedAt?: string }) {
   const { report } = r;
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+    <div className={`flex flex-col gap-2 rounded-xl border p-3 ${cachedAt ? 'border-dashed border-amber-400' : 'border-zinc-200 dark:border-zinc-800'}`}>
+      {cachedAt && (
+        <p className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+          Cached result from {new Date(cachedAt).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })} — the live
+          auditor didn’t answer in time, so nothing was written on-chain and the funds are unchanged.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full px-3 py-1 text-sm font-bold ${report.passed ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
           {report.passed ? 'PASS' : 'FAIL'}
@@ -127,12 +162,14 @@ function Scorecard({ r }: { r: AuditRes }) {
       </ul>
       <p className="text-sm text-zinc-700 dark:text-zinc-300">{report.summary}</p>
       <div className="break-all font-mono text-[11px] text-zinc-500">deliverable SHA-256 {r.deliverableSha256}</div>
-      <p className="text-sm">
-        {r.released
-          ? <>Released automatically: freelancer received ${(Number(r.released.freelancerNet) / 1e6).toFixed(2)}. </>
-          : report.passed ? <>Verdict recorded; waiting for the client’s Face ID release. </> : <>Funds stay in escrow; fix and resubmit. </>}
-        <a className="text-emerald-700 underline dark:text-emerald-400" href={r.explorer} target="_blank" rel="noreferrer">Verdict on Snowtrace ↗</a>
-      </p>
+      {!cachedAt && r.explorer && (
+        <p className="text-sm">
+          {r.released
+            ? <>Released automatically: freelancer received ${(Number(r.released.freelancerNet) / 1e6).toFixed(2)}. </>
+            : report.passed ? <>Verdict recorded; waiting for the client’s Face ID release. </> : <>Funds stay in escrow; fix and resubmit. </>}
+          <a className="text-emerald-700 underline dark:text-emerald-400" href={r.explorer} target="_blank" rel="noreferrer">Verdict on Snowtrace ↗</a>
+        </p>
+      )}
     </div>
   );
 }
@@ -144,15 +181,22 @@ function FreelancerTab({ spec, setSpec, escrowId, setEscrowId, onAudited }: {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [res, setRes] = useState<(AuditRes & { seconds: number }) | null>(null);
+  const [cached, setCached] = useState<Cached | null>(null);
 
   async function audit() {
-    setErr(null); setRes(null); setBusy('Gemini is auditing the PR…');
+    setErr(null); setRes(null); setCached(null); setBusy('Gemini is auditing the PR…');
     const t0 = performance.now();
     try {
       const r = await postJson<AuditRes>('/api/audit', { escrowId, spec, prUrl });
       setRes({ ...r, seconds: (performance.now() - t0) / 1000 });
+      saveCached(prUrl, { report: r.report, deliverableSha256: r.deliverableSha256, at: new Date().toISOString() });
       onAudited();
-    } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+    } catch (e) {
+      const msg = (e as Error).message;
+      const fallback = AUDITOR_DOWN.test(msg) && spec.trim() === DEMO_SPEC.trim() ? loadCached(prUrl) : null;
+      if (fallback) setCached(fallback);
+      else setErr(msg);
+    } finally { setBusy(null); }
   }
 
   return (
@@ -164,6 +208,16 @@ function FreelancerTab({ spec, setSpec, escrowId, setEscrowId, onAudited }: {
         <label className="text-xs text-zinc-500">GitHub pull request URL
           <input className={input} placeholder="https://github.com/owner/repo/pull/1" value={prUrl} onChange={(e) => setPrUrl(e.target.value.trim())} />
         </label>
+      </div>
+      <div className="flex flex-wrap gap-1.5" aria-label="Demo pull requests">
+        {DEMO_PRS.map((p) => (
+          <button
+            key={p.n} type="button" onClick={() => setPrUrl(prLink(p.n))}
+            className={`rounded-full border px-2.5 py-1 text-xs ${prUrl === prLink(p.n) ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300' : 'border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400'}`}
+          >
+            {p.label}
+          </button>
+        ))}
       </div>
       <details className="text-xs text-zinc-500">
         <summary className="cursor-pointer">Spec the AI audits against</summary>
@@ -179,6 +233,7 @@ function FreelancerTab({ spec, setSpec, escrowId, setEscrowId, onAudited }: {
           <Scorecard r={res} />
         </>
       )}
+      {cached && <Scorecard r={cached} cachedAt={cached.at} />}
     </div>
   );
 }

@@ -12,9 +12,9 @@ Read this first, then `CLAUDE.md` (working rules) and the playbook `docs/PactFlo
 | P5 Gemini auditor | ✅ Calibrated | `web/scripts/calibrate.mts`: 15/15 as expected, median 1.8 s, `GEMINI_MODEL=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash`; code-level injection guard added |
 | P6 passkeys + calculator | 🟡 Code done | Calculator reproduces the section-A table exactly; passkeys tested with a virtual authenticator, not yet on real devices / production domain |
 | P7 relayer + golden path | 🟢 Passes **live on Fuji** | `ENV_FILE=.env.local node web/scripts/golden-path.mjs https://pactflow-pk.vercel.app`: **15/15** (virtual passkey). Face ID release = 153,386 gas on Fuji. Real Touch ID (MacBook, Chrome) release confirmed on Fuji (escrow #5). Phone tested by the owner too — Gate 7 ✅ |
-| P8 cockpit UI | 🟡 Core done | Revenue bar, savings, client/freelancer flow, ledger, `/lab`. Missing: `?ops=1` pre-warm panel, cached-audit fallback, QR code |
-| P9 hardening / judge mode | ⏳ Not started | |
-| P10 pitch / video / submission | ⏳ Not started | Submissions close **Nov 29, 2026** |
+| P8 cockpit UI | ✅ Done (Gate 8 rehearsal is manual) | Revenue bar, savings, client/freelancer flow, ledger, `/lab`, `?ops=1` pre-warm panel, cached-audit fallback (real Gemini snapshots in `web/lib/audit-snapshots.json`, 20 s fail-closed deadline), demo-PR buttons, footer QR |
+| P9 hardening / judge mode | 🟡 Code done | Judge guide, `/api/health`, budget guard (relayer ≥ 0.05 AVAX, 5 escrows/IP/day, best-effort per instance), `/compliance`. Manual: failure drills, outside test, week-long monitoring |
+| P10 pitch / video / submission | 🟡 Drafted | `docs/pitch.md`: numbers table, 5 slides, 3-min script, Q&A, submission text, video shot list. Manual: deck, video, rehearsals, submit by **Nov 29, 2026** |
 
 Live: https://pactflow-pk.vercel.app (Vercel project `pactflow-pk`, root `web`, auto-deploys from `main`). Server env vars are set in Vercel, including a fine-grained public-read-only `GITHUB_TOKEN` (sensitive; added Nov 27, expires in ~30 days — renew before it lapses). The ARBITER and DEPLOYER private keys exist only in the original cloud session — back them up or, if lost, redeploy with a new ARBITER (disputes can't be resolved without it).
 

@@ -6,7 +6,8 @@ Built at Avalanche Team1 × GDGoC GIKI BASECAMP 2026 (Nov 27–28, 2026, PKT). F
 
 ## Try it in 90 seconds (no wallet, no AVAX): create escrow → audit PR #1 → release with Face ID → try PR #3
 
-TBD — judge mode is not live yet.
+Open https://pactflow-pk.vercel.app (or scan the QR code in its footer) and follow the "Try it in 90 seconds" guide at the top.
+The Freelancer tab has one-click buttons for the three demo PRs. Status: `/api/health` · pre-warm panel: `/?ops=1` · [Compliance](https://pactflow-pk.vercel.app/compliance) · [Pitch kit](docs/pitch.md)
 
 ## Unit economics: $39.73 per $5k escrow (0.75% + $0.50 audit + 20% float yield), 99.92% gross margin
 
@@ -54,4 +55,4 @@ node web/scripts/golden-path.mjs       # browser E2E of the golden path → 15 p
 
 Status and runbook: [docs/HANDOVER.md](docs/HANDOVER.md).
 
-## Built with Gemini + Google Antigravity · ACP-204 secp256r1 · OpenZeppelin WebAuthn
+## Built with Google Gemini (AI auditor) · Avalanche ACP-204 secp256r1 · OpenZeppelin WebAuthn

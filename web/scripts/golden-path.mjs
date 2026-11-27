@@ -46,7 +46,7 @@ async function audit(id, n) {
   await page.getByRole('button', { name: 'Submit for AI audit' }).click();
   const verdict = page.locator('span', { hasText: /^(PASS|FAIL)$/ }).last();
   await verdict.waitFor({ timeout: 60_000 });
-  const text = await page.locator('section').nth(1).innerText();
+  const text = await page.locator('section', { has: page.getByRole('button', { name: /^freelancer$/i }) }).innerText();
   const v = await verdict.innerText();
   await page.getByRole('button', { name: /^client$/i }).click(); // reset tab state for the next run
   return { verdict: v, injection: text.includes('INJECTION DETECTED'), text };

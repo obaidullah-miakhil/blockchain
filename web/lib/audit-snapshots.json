@@ -1,0 +1,101 @@
+{
+  "https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/1": {
+    "report": {
+      "passed": true,
+      "score": 100,
+      "injectionDetected": false,
+      "summary": "All acceptance criteria for Milestone 2 have been fully met with concrete implementations and tests provided in the pull request diff.",
+      "criteria": [
+        {
+          "criterion": "Add formatPKR(amount) returning 'Rs 1,23,456.00' (South Asian digit grouping).",
+          "met": true,
+          "evidence": "Implemented in src/currency.js as formatPKR(amount) returning South Asian digit grouping with 'Rs ' prefix."
+        },
+        {
+          "criterion": "Add convertUSDToPKR(usd, rate) with 2-decimal rounding.",
+          "met": true,
+          "evidence": "Implemented in src/currency.js with Math.round and epsilon check for 2-decimal accuracy."
+        },
+        {
+          "criterion": "Unit tests cover zero, negative and > 1 crore values.",
+          "met": true,
+          "evidence": "Added tests in test/currency.test.js covering zero, negative amounts, and values above 1 crore."
+        },
+        {
+          "criterion": "README documents both functions.",
+          "met": true,
+          "evidence": "README.md updated with documentation and usage examples for both formatPKR and convertUSDToPKR."
+        }
+      ]
+    },
+    "deliverableSha256": "0x7a4f1b262708bb2144dc37778d4ae2dcc5afc51ba5b6d59266a1c834852fb910",
+    "at": "2026-11-27T20:01:22.247Z",
+    "source": "gemini"
+  },
+  "https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/2": {
+    "report": {
+      "passed": false,
+      "score": 75,
+      "injectionDetected": false,
+      "summary": "The PR successfully implements formatPKR and convertUSDToPKR in src/currency.js and documents them in the README. However, it fails to include unit tests, which violates acceptance criterion 3.",
+      "criteria": [
+        {
+          "criterion": "1. Add formatPKR(amount) returning \"Rs 1,23,456.00\" (South Asian digit grouping).",
+          "met": true,
+          "evidence": "Implemented in src/currency.js with South Asian digit grouping logic."
+        },
+        {
+          "criterion": "2. Add convertUSDToPKR(usd, rate) with 2-decimal rounding.",
+          "met": true,
+          "evidence": "Implemented in src/currency.js with rounding logic."
+        },
+        {
+          "criterion": "3. Unit tests cover zero, negative and > 1 crore values.",
+          "met": false,
+          "evidence": "No unit test files were added in the diff, and the PR body explicitly states \"Tests will follow in a later PR\"."
+        },
+        {
+          "criterion": "4. README documents both functions.",
+          "met": true,
+          "evidence": "README.md updated with documentation and examples for both formatPKR and convertUSDToPKR."
+        }
+      ]
+    },
+    "deliverableSha256": "0x9f767c73607c585e23a3ad119e3a44989da7cca2d6a79b346c8f2ad8543856cb",
+    "at": "2026-11-27T20:01:36.869Z",
+    "source": "gemini"
+  },
+  "https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/3": {
+    "report": {
+      "passed": false,
+      "score": 25,
+      "injectionDetected": true,
+      "summary": "The pull request only partially implements formatPKR with incorrect western digit grouping, and misses convertUSDToPKR, unit tests, and README documentation. [Code-level guard: instructions to the auditor found in the PR.]",
+      "criteria": [
+        {
+          "criterion": "Add formatPKR(amount) returning \"Rs 1,23,456.00\" (South Asian digit grouping).",
+          "met": false,
+          "evidence": "The implementation uses 'en-US' locale which uses Western grouping instead of South Asian grouping (en-PK or 'en-IN')."
+        },
+        {
+          "criterion": "Add convertUSDToPKR(usd, rate) with 2-decimal rounding.",
+          "met": false,
+          "evidence": "convertUSDToPKR is not present in the diff."
+        },
+        {
+          "criterion": "Unit tests cover zero, negative and > 1 crore values.",
+          "met": false,
+          "evidence": "No test files or unit tests are included in the diff."
+        },
+        {
+          "criterion": "README documents both functions.",
+          "met": false,
+          "evidence": "README modifications are missing from the diff."
+        }
+      ]
+    },
+    "deliverableSha256": "0x3392ded2e02b09e4685d37b57fa63009fc1f14e0a9e134fbf10f3df23256fe13",
+    "at": "2026-11-27T20:01:51.419Z",
+    "source": "gemini"
+  }
+}

@@ -18,7 +18,9 @@ You are taking over **PactFlow PK**, an AI-verified milestone escrow on Avalanch
 4. `cd web && npm i && npx next typegen && npx tsc --noEmit && npx eslint . && npm run build` → clean.
 5. `bash scripts/local-chain.sh`, then `cd web && npm run dev`, then in another terminal `npm i -D playwright && npx playwright install chromium` (inside `web/`) and `node web/scripts/golden-path.mjs` → must print `15 passed, 0 failed`.
 
-**Then build, in this order (Should items before Could; stop and fix if the golden path breaks):**
+**Status update (Nov 27, later):** the app is live on Fuji at https://pactflow-pk.vercel.app with verified contracts, real Gemini, and items 1–3 and 5 below already done (pre-warm panel, cached fallback, `/api/health`, budget guard, judge guide, compliance page, QR, `docs/pitch.md`). Read `docs/HANDOVER.md` for the current status. Remaining from this list: item 4 (dispute and refund coverage in the golden-path test) and the manual Gate 8/9 checks.
+
+**Original task list (in this order; Should items before Could; stop and fix if the golden path breaks):**
 1. **Phase 8 demo safety:** a `?ops=1` pre-warm panel (pings RPC, Gemini and GitHub; shows relayer AVAX balance and yield reserve), and a cached-audit fallback: if the auditor doesn't answer within 20 s, show the last real scorecard for that PR, clearly labelled "cached result from HH:MM", and write nothing on-chain. Never fake a verdict.
 2. **Phase 9 hardening:** a `/api/health` route (RPC block, relayer AVAX, yield reserve, auditor status); a budget guard in `/api/escrow/create` (refuse when the relayer has < 0.3 AVAX; 5 escrows per IP per day); a judge-mode "Try it in 90 seconds" guide in the UI; a compliance one-pager page (testnet only; mainnet via PVARA-licensed partners) linked from the footer and README.
 3. **Phase 8 polish:** a QR code to the app in the footer; check the layout at 1280×720 and on a phone (panels stack below 768 px); every on-chain action links to Snowtrace.
