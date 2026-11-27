@@ -34,6 +34,10 @@ Local anvil has no P-256 precompile, so the Face ID release used ~391k gas there
   - $200 escrow #4: **PR #3 prompt injection caught → FAIL**, funds stay ([tx](https://testnet.snowtrace.io/tx/0x298d1e7a7cb44c3e2fbe21d165606e1ad898422cb226673c0fed6b737f3f0059)) · PR #2 FAIL ([tx](https://testnet.snowtrace.io/tx/0xaed7f9ab902a45c3f39a63d270492faba52bc8b37b31e478da97bf84f1a25353)) · PR #1 PASS → automatic release ([tx](https://testnet.snowtrace.io/tx/0xc784c30c9c365a19d1e8063dbbbbd85edae189e662e40936f2a66d6c2dc7c306))
 - **Real device:** Touch ID on a MacBook (Chrome, macOS) — passkey enrolled on the production domain, $200 escrow #5 funded in 11.3 s, then client early release with Touch ID via the relayer, confirmed in 5.0 s, 126,877 gas, client paid no gas ([tx](https://testnet.snowtrace.io/tx/0xcdf453f4aab9d24f96c455c6c9af3fcc2653dd3c0c3c310c0176c340bbaff64b))
 
+- Live dispute, Shariah mode and refund (Nov 27, `web/scripts/dispute-refund.mjs` on the production URL): **13/13**
+  - $300 escrow #7 in **Shariah mode** (no yield accrues) ([tx](https://testnet.snowtrace.io/tx/0x62b260e7b70be35513db090aded0c2008db3e82e69562e1cedb036ae93db00ce)) → client **disputes with Face ID** ([tx](https://testnet.snowtrace.io/tx/0x7530b1ebf561397523bea998031cb11ddcb1c252eb78bfa433eeb4b882b5faac)) → **arbiter splits 60/40**: $178.65 freelancer / $120.00 client / $1.35 fee only on the freelancer's share ([tx](https://testnet.snowtrace.io/tx/0xa6338a5ac4116229f320fbe8b1ed53b3ea3617b4f5182f6385d7ab775a690fd4))
+  - $100 escrow #8: AI FAIL on PR #2 ([tx](https://testnet.snowtrace.io/tx/0x3ae37517d61f1ffdecf0e6fef6ee8e83ce029fdeb0fe1f1e8eaa612ee5be7c84)) → no refund before the deadline → after it, **client refund with Face ID**: $99.50 back, $0.50 kept by the auditor ([tx](https://testnet.snowtrace.io/tx/0x90c4f9bf33b9e085c37f5524fd6ba63b48a6308b54ea963a9dbc317ec73d4c4e))
+
 ### Device compatibility (passkeys on https://pactflow-pk.vercel.app)
 
 | Device | Browser | Enrol | Sign / release | Notes |
