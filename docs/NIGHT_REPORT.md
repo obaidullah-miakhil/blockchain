@@ -30,4 +30,54 @@ Branch: `night-build` (branched from `origin/main` at `176149b`). No Fuji transa
 | 04:07 | Phase 5.4 — Loading skeletons, empty state, and inline action progress lines | Pass (`tsc`/`eslint`/`build`, `15/15`, `13/13`, `ui4` screenshots) | `c7cbb21` | Before/after screenshots in `docs/screenshots/ui4-*` |
 | 04:17 | Phase 5.5 — Count-up animation on GMV, protocol revenue & audit counters (`prefers-reduced-motion` safe) | Pass (`tsc`/`eslint`/`build`, `15/15`, `13/13`, `ui5` screenshots) | `129554d` | Smooth 350ms `requestAnimationFrame` count-up + ledger change trigger; before/after screenshots in `docs/screenshots/ui5-*` |
 | 04:24 | Phase 5.6 — Link previews (`opengraph-image`, `twitter-image`, `icon`, OG/Twitter metadata) | Pass (`/icon`, `/opengraph-image`, `/twitter-image` 200 PNG, `tsc`/`eslint`/`build`, `15/15`, `13/13`) | `5653e92` | Kept `favicon.ico`, added `metadataBase` + OG/Twitter tags in `layout.tsx`, verified meta on `/` & `/compliance`; screenshots in `docs/screenshots/ui6-*` |
-| 04:32 | Phase 5.7 — Accessibility (linked labels, live regions, `aria-pressed` + Left/Right keyboard role switcher) | Pass (`a11y DOM + ArrowLeft/ArrowRight` 0 errors, `tsc`/`eslint`/`build`, `15/15`, `13/13`) | pending | Kept native `<button>` role on `client`/`freelancer` buttons (not `role="tab"`) so accessible names & selectors stay intact; screenshots in `docs/screenshots/ui7-*` |
+| 04:32 | Phase 5.7 — Accessibility (linked labels, live regions, `aria-pressed` + Left/Right keyboard role switcher) | Pass (`a11y DOM + ArrowLeft/ArrowRight` 0 errors, `tsc`/`eslint`/`build`, `15/15`, `13/13`) | `6098873` | Kept native `<button>` role on `client`/`freelancer` buttons (not `role="tab"`) so accessible names & selectors stay intact; screenshots in `docs/screenshots/ui7-*` |
+| 04:35 | Finish — Final verification (`contracts/test-e2e`, `forge build`, live health, `NIGHT_REPORT.md`) | Pass (`21/21` contracts, live `/api/health` `ok:true`) | — | Clean working tree, `contracts/src/*` and `web/lib/abi.ts` untouched |
+
+## Morning Review & Ship Runbook
+
+1. **Inspect the branch diff before merging:**
+   ```bash
+   git checkout main
+   git fetch origin
+   git diff origin/main...night-build --stat
+   git log --oneline origin/main..night-build
+   ```
+   Key behavioral diffs to review carefully:
+   - `contracts/script/fuji.sh` (`7ab793a`): portable `sed -i.bak ... && rm -f "$ENV_FILE.bak"` for macOS BSD `sed`.
+   - `web/app/components/EscrowFlow.tsx` (`57528f3`, `58f42fe`, `c7cbb21`, `6098873`): expanded `AUDITOR_DOWN` error matching for Gemini HTTP 400 / invalid-key responses so cached real scorecards display cleanly; enhanced scorecard UI & accessibility attributes while keeping all existing text/button selectors intact.
+   - `web/app/api/escrow/create/route.ts` (`57528f3`): added in-process `withTxLock` mutex, `allowance < amount` check (`maxUint256` approval when needed), `rc.status !== 'success'` check, and `EscrowFunded` event log decoding for `escrowId`.
+   - `.github/workflows/health.yml` (`2683662`): 30-minute health check against `https://pactflow-pk.vercel.app/api/health` (fails if `.ok != true` or parsed relayer balance `< 0.1 AVAX`).
+
+2. **Merge and deploy:**
+   ```bash
+   git merge --no-ff night-build
+   git push origin main
+   ```
+   - Pushing `main` triggers Vercel's production deploy for `https://pactflow-pk.vercel.app` and activates the `.github/workflows/health.yml` cron schedule (GitHub Actions only runs scheduled workflows from the default branch).
+
+3. **Verify live production site (after Vercel build completes):**
+   - Open `https://pactflow-pk.vercel.app/?ops=1` in Chrome and verify every check is **ALL GREEN** (at `2026-11-27T23:33:50Z`, `GET /api/health` reported `ok: true`, `rpc` block `61737565`, `relayer` `0.3300 AVAX`, `auditor` `0.0500 AVAX`, `contract` yield reserve `$999.99988`, `9` escrows, revenue `$46.350022`, `github` `5000/5000` requests left).
+   - Enrol/test a real MacBook Touch ID passkey on `https://pactflow-pk.vercel.app` (never on preview URLs — passkeys bind to the hostname).
+   - Spot-check `/icon`, `/opengraph-image`, `/twitter-image`, `/compliance`, and `/lab` on `https://pactflow-pk.vercel.app`.
+   - Run through the 5 rehearsals in `docs/rehearsal.md` using `docs/deck.md` and `docs/pitch.md`.
+
+## Decisions, Fixed Bugs & Untouched Boundaries
+
+- **Untouched boundaries verified (`git diff --stat origin/main...night-build`):** `contracts/src/*`, `web/lib/abi.ts`, `web/lib/chain.ts`, `web/lib/auditor.ts`, `web/lib/webauthn.ts`, `web/lib/fees.ts`, and `.env*` were not modified. Contracts still build cleanly (`Solc 0.8.24`) and pass `contracts/test-e2e` (`21 passed, 0 failed`, Face ID release gas `150562` on anvil).
+- **Bug fixes made during local failure drills (`docs/drills.md`):**
+  - *Drill (b):* With a bogus `GEMINI_API_KEY`, Google returns HTTP 400 (`API_KEY_INVALID`). Expanded `AUDITOR_DOWN` regex in `EscrowFlow.tsx` so the client falls back cleanly to the labelled cached Gemini scorecard with zero on-chain writes.
+  - *Drill (e):* Concurrent `POST /api/escrow/create` calls previously raced on `approve(amount)` (a `$200` call could overwrite a `$5,000` allowance) and ignored `status: 0x0` receipts while returning pre-mine simulated IDs. Fixed with `withTxLock`, conditional `maxUint256` approval, explicit receipt status checks, and `EscrowFunded` log decoding.
+- **Role-switcher accessibility choice (`Phase 5.7`):** Used `aria-pressed` plus `ArrowLeft`/`ArrowRight` focus movement on native `<button>` controls instead of `role="tab"`, preserving Playwright/accessibility button semantics (`client` / `freelancer`).
+- **Count-up preference (`Phase 5.5`):** `useCountUp` in `RevenueBar.tsx` checks `prefers-reduced-motion: reduce` and jumps directly when reduced motion is enabled.
+- **Left out intentionally (YAGNI):** Did not add manual dark-mode toggle state or extra chart widgets to avoid adding chrome to the three-column stage cockpit.
+
+## Owner Reminders (Action Required Before Submission)
+
+- **Record backup video:** `docs/pitch.md` currently has `- **Video:** TODO (owner records)`. Record the 7-shot unedited backup video listed in `docs/pitch.md`, upload unlisted, and add the link to `README.md` and the submission form.
+- **Submit before hackathon deadline:** Submissions for Avalanche Team1 × GDGoC GIKI BASECAMP 2026 close **Nov 29, 2026** (judging: Technical execution 40%, Innovation 20%, Ecosystem impact 20%, Real-world problem 20%). `docs/pitch.md` has a 128-word Team1 hub description ready to paste.
+- **Rotate / revoke exposed or temporary credentials after judging:**
+  - Delete the **Gemini API key** pasted earlier in chat at `https://aistudio.google.com/apikey` after judging and create a new one if needed.
+  - Revoke any temporary **Vercel deployment token** if used, and note the fine-grained `GITHUB_TOKEN` in Vercel expires ~30 days after Nov 27 (`docs/HANDOVER.md`).
+- **Enable 2FA on Vercel:** The Vercel dashboard screenshot showed the `Enable 2FA` banner (`vercel.com/obaidullah-miakhils-projects`); turn on 2FA to protect project env vars.
+- **Back up `ARBITER` and `DEPLOYER` private keys:** As noted in `docs/HANDOVER.md`, those keys only live in the original cloud session — back them up before closing access, since disputes on the deployed contract cannot be resolved without the `ARBITER` key.
+
