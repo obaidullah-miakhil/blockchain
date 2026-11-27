@@ -29,11 +29,11 @@ export function Savings() {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Savings on one invoice</h2>
+      <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Savings on one invoice</h2>
         <div className="mt-2 flex items-baseline justify-between">
-          <span className="font-mono text-3xl font-bold">{money(amount)}</span>
-          <span className="text-xs text-zinc-500">milestone</span>
+          <span className="font-mono text-3xl font-bold tabular-nums">{money(amount)}</span>
+          <span className="text-xs text-zinc-600 dark:text-zinc-400">milestone</span>
         </div>
         <input
           type="range" min={500} max={50000} step={500} value={amount}
@@ -43,7 +43,7 @@ export function Savings() {
 
         <table className="mt-3 w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-zinc-500">
+            <tr className="text-left text-xs text-zinc-600 dark:text-zinc-400">
               <th className="py-1 font-medium">Rail</th>
               <th className="py-1 text-right font-medium">Fee drag</th>
               <th className="py-1 text-right font-medium">You save</th>
@@ -93,16 +93,16 @@ export function Savings() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Unit economics · this escrow</h2>
-        <div className="mt-1 font-mono text-3xl font-bold text-emerald-700 dark:text-emerald-400">{money(ue.revenue)}</div>
-        <div className="text-xs text-zinc-500">protocol revenue at {ue.grossMarginPct}% gross margin (14-day hold, 1 audit)</div>
+      <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Unit economics · this escrow</h2>
+        <div className="mt-1 font-mono text-3xl font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{money(ue.revenue)}</div>
+        <div className="text-xs text-zinc-600 dark:text-zinc-400">protocol revenue at {ue.grossMarginPct}% gross margin (14-day hold, 1 audit)</div>
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-          <dt className="text-zinc-500">0.75% release fee</dt><dd className="text-right font-mono">{money(ue.fee)}</dd>
-          <dt className="text-zinc-500">AI audit fee</dt><dd className="text-right font-mono">{money(ue.auditFees)}</dd>
-          <dt className="text-zinc-500">20% of float yield</dt><dd className="text-right font-mono">{money(ue.yieldCut)}</dd>
-          <dt className="text-zinc-500">Client rebate (80%)</dt><dd className="text-right font-mono">{money(ue.clientRebate)}</dd>
-          <dt className="text-zinc-500">Direct cost</dt><dd className="text-right font-mono">{money(ue.directCost)}</dd>
+          <dt className="text-zinc-600 dark:text-zinc-400">0.75% release fee</dt><dd className="text-right font-mono tabular-nums">{money(ue.fee)}</dd>
+          <dt className="text-zinc-600 dark:text-zinc-400">AI audit fee</dt><dd className="text-right font-mono tabular-nums">{money(ue.auditFees)}</dd>
+          <dt className="text-zinc-600 dark:text-zinc-400">20% of float yield</dt><dd className="text-right font-mono tabular-nums">{money(ue.yieldCut)}</dd>
+          <dt className="text-zinc-600 dark:text-zinc-400">Client rebate (80%)</dt><dd className="text-right font-mono tabular-nums">{money(ue.clientRebate)}</dd>
+          <dt className="text-zinc-600 dark:text-zinc-400">Direct cost</dt><dd className="text-right font-mono tabular-nums">{money(ue.directCost)}</dd>
         </dl>
       </div>
     </section>

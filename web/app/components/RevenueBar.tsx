@@ -8,8 +8,8 @@ type Counters = { gmv: bigint; revenue: bigint; audits: bigint; block: bigint };
 
 function Counter({ label, value, flash }: { label: string; value: string; flash: boolean }) {
   return (
-    <div className={`flex-1 rounded-lg px-2.5 py-1.5 transition-colors duration-700 sm:flex-none sm:px-3 ${flash ? 'bg-emerald-400/30' : 'bg-white/5'}`}>
-      <div className="whitespace-nowrap text-xs uppercase tracking-wide text-zinc-300">{label}</div>
+    <div className={`flex-1 rounded-xl border px-3 py-1.5 transition-colors duration-700 sm:flex-none sm:px-3.5 ${flash ? 'border-emerald-400/60 bg-emerald-400/25' : 'border-white/10 bg-white/[0.06]'}`}>
+      <div className="whitespace-nowrap text-xs font-medium uppercase tracking-wider text-zinc-300">{label}</div>
       <div className="whitespace-nowrap font-mono text-base font-semibold tabular-nums text-white sm:text-lg">{value}</div>
     </div>
   );
@@ -58,19 +58,27 @@ export function RevenueBar() {
   }, []);
 
   return (
-    <header className="bg-zinc-950 text-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-        <div className="mr-auto">
-          <div className="text-lg font-bold tracking-tight">PactFlow PK</div>
-          <div className="text-xs text-zinc-300">AI-verified milestone escrow</div>
+    <header className="border-b border-white/10 bg-zinc-950 text-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3.5">
+        <div className="mr-auto flex items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/40" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3l7 3v5c0 4.97-3.05 9.18-7 10.5C8.05 20.18 5 15.97 5 11V6l7-3z" />
+              <path d="M9.5 12l1.75 1.75L15 10" />
+            </svg>
+          </span>
+          <div>
+            <div className="text-xl font-bold leading-tight tracking-tight">PactFlow PK</div>
+            <div className="text-xs text-zinc-300">AI-verified milestone escrow</div>
+          </div>
         </div>
         <a
           href={deployed ? snowtrace('address', ESCROW!) : 'https://testnet.snowtrace.io'}
           target="_blank" rel="noreferrer"
-          className="order-2 flex items-center gap-2 rounded-lg bg-white/5 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10 sm:order-3"
+          className="order-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/10 sm:order-3"
         >
           <span className={`h-2 w-2 shrink-0 rounded-full ${err ? 'bg-red-500' : c ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
-          {err ? 'RPC unreachable' : <>Live on Avalanche Fuji{c && <> · block <span className="font-mono">{c.block.toString()}</span></>}</>}
+          {err ? 'RPC unreachable' : <>Live on Avalanche Fuji{c && <> · block <span className="font-mono tabular-nums">{c.block.toString()}</span></>}</>}
         </a>
         {deployed ? (
           <div className="order-3 flex w-full flex-wrap gap-2 sm:order-2 sm:w-auto sm:flex-nowrap sm:items-center sm:gap-3">

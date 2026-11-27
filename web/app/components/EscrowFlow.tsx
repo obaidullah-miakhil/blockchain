@@ -15,8 +15,8 @@ type AuditRes = {
 };
 type CreateRes = { ok: true; escrowId: string; hash: string; explorer: string };
 
-const input = 'w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm dark:border-zinc-700';
-const primary = 'rounded-lg bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60';
+const input = 'w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm focus:border-emerald-600 dark:border-zinc-700 dark:focus:border-emerald-400';
+const primary = 'cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 font-semibold text-white shadow-xs hover:bg-emerald-700 active:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60';
 
 function ErrorLine({ e }: { e: string | null }) {
   return e ? <p className="text-sm text-red-600 dark:text-red-400">{e}</p> : null;
@@ -244,12 +244,12 @@ export function EscrowFlow({ vault, setVault, onChange }: { vault: Vault | null;
   const [escrowId, setEscrowId] = useState(vault?.escrowIds.at(-1) ?? '');
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="mb-4 flex rounded-lg bg-zinc-100 p-1 text-sm font-semibold dark:bg-zinc-800">
+    <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="mb-4 flex rounded-xl bg-zinc-100 p-1 text-sm font-semibold dark:bg-zinc-800">
         {(['client', 'freelancer'] as const).map((t) => (
           <button
             key={t} onClick={() => setTab(t)}
-            className={`flex-1 rounded-md py-1.5 capitalize ${tab === t ? 'bg-white shadow dark:bg-zinc-950' : 'text-zinc-500'}`}
+            className={`flex-1 cursor-pointer rounded-lg py-1.5 capitalize ${tab === t ? 'bg-white text-zinc-900 shadow-xs dark:bg-zinc-950 dark:text-white' : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'}`}
           >
             {t}
           </button>

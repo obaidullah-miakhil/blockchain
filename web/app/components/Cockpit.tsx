@@ -35,17 +35,17 @@ export function Cockpit() {
         {loaded ? <EscrowFlow vault={vault} setVault={setVault} onChange={() => setRefreshKey((k) => k + 1)} /> : <div />}
         <Ledger vault={vault} refreshKey={refreshKey} />
       </main>
-      <footer className="border-t border-zinc-200 px-4 py-5 text-xs text-zinc-500 dark:border-zinc-800">
+      <footer className="border-t border-zinc-200 px-4 py-5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
         <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
           <QR />
           <div className="flex flex-col gap-1">
-            <span className="font-semibold text-zinc-700 dark:text-zinc-300">Scan to try PactFlow PK on your phone</span>
+            <span className="font-semibold text-zinc-800 dark:text-zinc-200">Scan to try PactFlow PK on your phone</span>
             <span>AI audits by Google Gemini · secp256r1 (Face ID) verified on-chain via ACP-204 · OpenZeppelin WebAuthn</span>
             <span>Testnet only: mainnet via PVARA-licensed partners.</span>
             <span className="flex flex-wrap justify-center gap-3 sm:justify-start">
-              <Link className="underline" href="/compliance">Compliance</Link>
-              <a className="underline" href="https://github.com/obaidullah-miakhil/blockchain" target="_blank" rel="noreferrer">GitHub</a>
-              {deployed && <a className="underline" href={snowtrace('address', ESCROW!)} target="_blank" rel="noreferrer">Contract on Snowtrace</a>}
+              <Link className="font-medium text-emerald-700 underline hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300" href="/compliance">Compliance</Link>
+              <a className="font-medium text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white" href="https://github.com/obaidullah-miakhil/blockchain" target="_blank" rel="noreferrer">GitHub</a>
+              {deployed && <a className="font-medium text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white" href={snowtrace('address', ESCROW!)} target="_blank" rel="noreferrer">Contract on Snowtrace</a>}
             </span>
           </div>
         </div>

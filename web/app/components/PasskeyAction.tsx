@@ -66,7 +66,7 @@ export function PasskeyAction({
       <button
         onClick={run}
         disabled={!!step}
-        className={`rounded-lg font-semibold disabled:opacity-60 ${STYLE[action]} ${compact ? 'px-2.5 py-1 text-xs' : 'px-5 py-3'}`}
+        className={`cursor-pointer rounded-lg font-semibold shadow-xs disabled:cursor-not-allowed disabled:opacity-60 ${STYLE[action]} ${compact ? 'px-2.5 py-1 text-xs' : 'px-5 py-3'}`}
       >
         {step ?? LABEL[action]}
       </button>

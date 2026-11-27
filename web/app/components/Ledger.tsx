@@ -71,11 +71,11 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
   const sorted = rows ? [...rows].sort((a, b) => (PRESEED && a.id === BigInt(PRESEED) ? -1 : PRESEED && b.id === BigInt(PRESEED) ? 1 : 0)) : [];
 
   return (
-    <section className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">Escrow ledger</h2>
-      {!deployed && <p className="text-sm text-zinc-500">The ledger appears once the escrow contract is deployed on Fuji.</p>}
-      {err && <p className="text-sm text-red-600">{err}</p>}
-      {deployed && rows && rows.length === 0 && <p className="text-sm text-zinc-500">No escrows yet. Create one as the client.</p>}
+    <section className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Escrow ledger</h2>
+      {!deployed && <p className="text-sm text-zinc-600 dark:text-zinc-400">The ledger appears once the escrow contract is deployed on Fuji.</p>}
+      {err && <p className="text-sm text-red-600 dark:text-red-400">{err}</p>}
+      {deployed && rows && rows.length === 0 && <p className="text-sm text-zinc-600 dark:text-zinc-400">No escrows yet. Create one as the client.</p>}
       <ul className="flex flex-col gap-2">
         {sorted.map((r) => {
           const st = STATUS[r.status] ?? 'None';

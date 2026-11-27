@@ -27,24 +27,24 @@ export function JudgeGuide() {
   }
   return (
     <section className="mx-auto mt-3 w-full max-w-7xl px-4">
-      <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-3 dark:border-emerald-700 dark:bg-emerald-950/40">
+      <div className="rounded-2xl border border-emerald-300 bg-emerald-50/90 p-3 shadow-xs dark:border-emerald-800 dark:bg-emerald-950/35">
         <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="text-base font-bold">Try it in 90 seconds</h2>
-          <span className="text-xs text-zinc-600 dark:text-zinc-400">Avalanche Fuji testnet · test USDC only · works on your phone</span>
-          <button onClick={() => hide(true)} className="ml-auto text-xs text-zinc-600 underline dark:text-zinc-400">Hide</button>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">Try it in 90 seconds</h2>
+          <span className="text-xs text-zinc-700 dark:text-zinc-300">Avalanche Fuji testnet · test USDC only · works on your phone</span>
+          <button onClick={() => hide(true)} className="ml-auto cursor-pointer text-xs font-medium text-zinc-700 underline hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white">Hide</button>
         </div>
         <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="rounded-xl bg-white p-2.5 text-sm dark:bg-zinc-900">
-              <div className="font-semibold"><span className="mr-1 text-emerald-600">{i + 1}.</span>{s.t}</div>
-              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{s.d}</p>
+            <li key={s.t} className="rounded-xl border border-emerald-200/70 bg-white p-2.5 text-sm shadow-2xs dark:border-emerald-900/60 dark:bg-zinc-900">
+              <div className="font-semibold text-zinc-900 dark:text-zinc-100"><span className="mr-1 text-emerald-700 dark:text-emerald-400">{i + 1}.</span>{s.t}</div>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">{s.d}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">
-          Demo PRs: <a className="underline" href={PR(1)} target="_blank" rel="noreferrer">#1 meets the spec</a> ·{' '}
-          <a className="underline" href={PR(2)} target="_blank" rel="noreferrer">#2 no tests</a> ·{' '}
-          <a className="underline" href={PR(3)} target="_blank" rel="noreferrer">#3 hidden injection</a>. Every on-chain step links to Snowtrace.
+        <p className="mt-2 text-xs text-zinc-700 dark:text-zinc-300">
+          Demo PRs: <a className="underline hover:text-zinc-950 dark:hover:text-white" href={PR(1)} target="_blank" rel="noreferrer">#1 meets the spec</a> ·{' '}
+          <a className="underline hover:text-zinc-950 dark:hover:text-white" href={PR(2)} target="_blank" rel="noreferrer">#2 no tests</a> ·{' '}
+          <a className="underline hover:text-zinc-950 dark:hover:text-white" href={PR(3)} target="_blank" rel="noreferrer">#3 hidden injection</a>. Every on-chain step links to Snowtrace.
         </p>
       </div>
     </section>
