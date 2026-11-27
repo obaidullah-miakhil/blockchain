@@ -22,6 +22,48 @@ const CHIP: Record<string, string> = {
   Resolved: 'bg-zinc-200 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200',
 };
 
+type StepState = 'done' | 'active' | 'pending';
+function LifecycleStepper({ status, auditCount }: { status: number; auditCount: number }) {
+  const steps: { label: string; state: StepState; tone: string }[] =
+    status === 4 || status === 6
+      ? [
+          { label: 'Funded', state: 'done', tone: 'bg-emerald-500' },
+          { label: 'Disputed', state: status === 4 ? 'active' : 'done', tone: 'bg-amber-500' },
+          { label: 'Resolved', state: status === 6 ? 'done' : 'pending', tone: 'bg-emerald-500' },
+        ]
+      : status === 5
+        ? [
+            { label: 'Funded', state: 'done', tone: 'bg-zinc-500' },
+            { label: auditCount > 0 ? `Audited (${auditCount})` : 'Deadline', state: 'done', tone: 'bg-zinc-500' },
+            { label: 'Refunded', state: 'done', tone: 'bg-zinc-600' },
+          ]
+        : [
+            { label: 'Funded', state: status === 1 ? 'active' : 'done', tone: status === 1 ? 'bg-sky-500' : 'bg-emerald-500' },
+            {
+              label: 'Audited',
+              state: status === 2 ? 'active' : status === 3 ? 'done' : 'pending',
+              tone: status === 2 ? 'bg-violet-500' : 'bg-emerald-500',
+            },
+            { label: 'Released', state: status === 3 ? 'done' : 'pending', tone: 'bg-emerald-500' },
+          ];
+
+  return (
+    <div className="mt-2 flex items-center gap-1.5" aria-label={`Lifecycle: ${steps.map((s) => s.label).join(' → ')}`}>
+      {steps.map((s, idx) => (
+        <div key={s.label} className="flex min-w-0 flex-1 items-center gap-1.5">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className={`h-1.5 w-full rounded-full ${s.state === 'pending' ? 'bg-zinc-200 dark:bg-zinc-800' : s.tone}`} />
+            <span className={`truncate text-xs ${s.state === 'pending' ? 'text-zinc-500 dark:text-zinc-400' : 'font-medium text-zinc-800 dark:text-zinc-200'}`}>
+              {s.label}
+            </span>
+          </div>
+          {idx < steps.length - 1 && <span className="sr-only">→</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 async function loadRows(): Promise<Row[]> {
   const base = { address: ESCROW!, abi: escrowAbi } as const;
   const n = await pc.readContract({ ...base, functionName: 'nextEscrowId' });
@@ -101,6 +143,7 @@ export function Ledger({ vault, refreshKey }: { vault: Vault | null; refreshKey:
                 <span>audits {r.auditCount}</span>
                 <span>payee <a className="underline" href={snowtrace('address', r.freelancer)} target="_blank" rel="noreferrer">{short(r.freelancer)}</a></span>
               </div>
+              <LifecycleStepper status={r.status} auditCount={r.auditCount} />
               {done[r.id.toString()] && (
                 <a href={done[r.id.toString()].explorer} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-emerald-700 underline dark:text-emerald-400">
                   {done[r.id.toString()].action} confirmed in {done[r.id.toString()].seconds.toFixed(1)} s · Snowtrace ↗
