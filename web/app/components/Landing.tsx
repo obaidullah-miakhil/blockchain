@@ -5,16 +5,16 @@ import { AppShell } from './AppShell';
 import { OpsPanel } from './OpsPanel';
 
 const PILLARS = [
-  { n: '01', title: 'Face ID Sign-In', desc: 'Approve payouts with device biometrics. Zero wallets or gas fees.' },
-  { n: '02', title: 'Protected USD Escrow', desc: 'Milestone funds stay locked on-chain with optional 0% Shariah mode.' },
-  { n: '03', title: 'Automated Code Check', desc: 'AI grades pull requests against your checklist and blocks injections.' },
-  { n: '04', title: '50% Lower Fees', desc: '0.75% release fee replaces 3.5–25% legacy FX and marketplace fees.' },
+  { n: '01', title: 'Zero-Ghost Payouts', desc: 'Locked up front — paid fast once AI checks your work.' },
+  { n: '02', title: 'Scam-Proof AI Check', desc: 'Hiring? AI inspects pull requests & blocks fake code.' },
+  { n: '03', title: 'Unbreakable Vault', desc: 'Face ID + on-chain lock. Optional 0% Shariah mode.' },
+  { n: '04', title: 'Keep 98.2% Net', desc: 'Pay 0.75% instead of 3.5–25% cuts — zero wallets.' },
 ] as const;
 
 const METRICS = [
-  { label: 'All-in cost on $5,000', val: '$87.62', note: 'vs $173.75 Payoneer ACH' },
-  { label: 'Review latency', val: '~2 sec', note: 'Graded per requirement' },
-  { label: 'Auto or Face ID payout', val: '$1,000', note: 'Instant below · Face ID above' },
+  { label: 'All-in cost on $5,000', val: '$87.62', note: 'Half of Payoneer ACH ($173.75)' },
+  { label: 'AI proof check', val: '~2 sec', note: 'Catches bad code & prompt hacks' },
+  { label: 'Auto or Face ID payout', val: '$1,000', note: 'Instant below · Biometric above' },
 ] as const;
 
 /** Crisp executive landing page explaining PactFlow PK cleanly before launching the app. */
@@ -28,13 +28,13 @@ export function Landing() {
         <section className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/15 dark:text-emerald-300">
-              AI-Verified Milestone Escrow
+              Built for Freelancers &amp; Clients
             </span>
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">
-              Escrow that pays the moment code passes review.
+              Stop losing cuts. Stop fearing scams.
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-300">
-              Lock USD safely, inspect GitHub pull requests automatically, and settle invoices with Face ID — no crypto wallet needed.
+              Hiring or freelancing? Lock milestone cash in an unbreakable vault — AI verifies the code, Face ID hits pay, and you slash fees in half with zero crypto wallets.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -91,9 +91,9 @@ export function Landing() {
         <section className="rounded-2xl border border-zinc-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0e1513]/95">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Built for cross-border teams</h2>
+              <h2 className="text-lg font-bold text-zinc-900 dark:text-white">Fair for clients. Safe for freelancers.</h2>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-                Keep 98.2% of a $5,000 invoice including PKR conversion — compared against 3.5–15% legacy fees.
+                Keep 98.2% of a $5,000 milestone even after PKR cash-out — backed by tamper-proof smart contracts.
               </p>
             </div>
             <div className="flex items-center gap-3">
