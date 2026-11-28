@@ -1,5 +1,5 @@
-import { Cockpit } from './components/Cockpit';
+import { Landing } from './components/Landing';
 
 export default function Home() {
-  return <Cockpit />;
+  return <Landing />;
 }

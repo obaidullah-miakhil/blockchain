@@ -45,14 +45,11 @@ export function Savings() {
     <section aria-label="Savings and unit economics" className="pf-enter flex flex-col gap-4">
       <div className="rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-xs dark:border-white/10 dark:bg-[#0e1513]/95">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Savings on one invoice</h2>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Invoice savings</h2>
           <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
             Save {money(saveVsPayoneer)} (−{savePct}%)
           </span>
         </div>
-        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          Slide to your project size to see how much extra money stays with the freelancer vs traditional platforms.
-        </p>
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
           <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-zinc-900 dark:text-white">{money(amount)}</span>
@@ -136,31 +133,26 @@ export function Savings() {
           </tbody>
         </table>
 
-        <p className="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          “You save” compares against PactFlow PK including the PKR off-ramp. Upwork and Fiverr also bring client discovery; PactFlow is for
-          clients you already have.
-        </p>
-
-        <div className="mt-3 flex flex-col gap-2 border-t border-zinc-200/70 pt-3 dark:border-white/10">
-          <div className="flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-            <span>Assumptions</span>
+        <details className="mt-3 border-t border-zinc-200/70 pt-3 dark:border-white/10">
+          <summary className="cursor-pointer text-xs font-semibold text-zinc-700 dark:text-zinc-300">Adjust fee assumptions</summary>
+          <div className="mt-2.5 flex flex-col gap-2">
+            <PctField label="USDC → PKR off-ramp" value={a.offRampPct} max={10} onChange={(v) => setA({ ...a, offRampPct: v })} />
+            <PctField label="Payoneer FX markup" value={a.payoneerFxPct} max={10} onChange={(v) => setA({ ...a, payoneerFxPct: v })} />
+            <PctField label="Upwork freelancer fee" value={a.upworkFreelancerPct} max={15} onChange={(v) => setA({ ...a, upworkFreelancerPct: v })} />
             <button
               type="button"
               onClick={() => setA(DEFAULTS)}
-              className="cursor-pointer text-xs font-medium text-emerald-700 underline underline-offset-2 dark:text-emerald-400"
+              className="self-end cursor-pointer text-xs font-medium text-emerald-700 underline underline-offset-2 dark:text-emerald-400"
             >
-              Reset
+              Reset defaults
             </button>
           </div>
-          <PctField label="USDC → PKR off-ramp" value={a.offRampPct} max={10} onChange={(v) => setA({ ...a, offRampPct: v })} />
-          <PctField label="Payoneer FX markup" value={a.payoneerFxPct} max={10} onChange={(v) => setA({ ...a, payoneerFxPct: v })} />
-          <PctField label="Upwork freelancer fee" value={a.upworkFreelancerPct} max={15} onChange={(v) => setA({ ...a, upworkFreelancerPct: v })} />
-        </div>
+        </details>
       </div>
 
       <div className="rounded-2xl border border-zinc-200/90 bg-white/95 p-4 shadow-xs dark:border-white/10 dark:bg-[#0e1513]/95">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Unit economics · this escrow</h2>
+          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">Protocol economics</h2>
           <span className="rounded-full bg-emerald-500/12 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
             {ue.grossMarginPct}% margin
           </span>
@@ -169,9 +161,7 @@ export function Savings() {
         <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-300">
           {money(ue.revenue)}
         </div>
-        <div className="text-xs text-zinc-600 dark:text-zinc-400">
-          protocol revenue at {ue.grossMarginPct}% gross margin (14-day hold, 1 audit) — how fees stay at 0.75% instead of 10–25%.
-        </div>
+        <div className="text-xs text-zinc-600 dark:text-zinc-400">per escrow (14-day hold, 1 audit)</div>
 
         <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10" aria-hidden="true">
           <div className="bg-emerald-600 transition-all duration-300" style={{ width: `${feeShare}%` }} />

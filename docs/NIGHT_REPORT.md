@@ -38,6 +38,7 @@ Branch: `night-build` (branched from `origin/main` at `176149b`). No Fuji transa
 | 04:50 | UI Step 4 — Complete `/compliance` and `/lab` page replacements | Pass (`tsc`/`eslint`/`build`) | `96af5b4` | Wrapped both secondary pages in unified `AppShell` with Light/Dark/System support |
 | 04:57 | UI Step 5 — Multi-theme (`System`/`Light`/`Dark`), desktop/mobile visual & DOM audit | Pass (`0` overflow, `>=16px` mobile inputs, `15/15` golden path) | `0bfb00f` | Fixed mobile header height, 4-step horizontal snap carousel guide, mobile pipeline short labels, and fixed backdrop gradient; screenshots `docs/screenshots/redesign-*` |
 | 05:04 | UI Step 6 — Final full regression (`dispute-refund`, `contracts/test-e2e`, build) | Pass (`15/15`, `13/13`, `21/21`, `tsc`/`eslint`/`build`) | — | Complete UI replacement verified end-to-end across desktop, mobile, light, dark, and system themes |
+| 09:16 | Final Product Polish — Landing (`/`), uncluttered `/app`, Project Manual PDF, & Updated Submission PDF | Pass (`15/15`, `13/13`, `21/21`, `14/14` routes built, `/PactFlowPK_Project_Manual.pdf` HTTP `200`) | HEAD | Separated concise Landing (`/`, `Go to App →` in hero & top-right header, `< 2 lines` per pillar, `Project Manual (PDF)` in header & hero) from uncluttered `/app`; stripped verbose developer boilerplate; fixed Next.js `Activity` mode single-`<header>` selector; generated `web/public/PactFlowPK_Project_Manual.pdf`, `docs/PactFlowPK_Project_Manual.pdf`, and updated `docs/PactFlowPK_Final_Submission.pdf` |
 
 ## Morning Review & Ship Runbook
 

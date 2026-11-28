@@ -56,6 +56,8 @@ async function createEscrow(amount, { shariah = false, days = 14 } = {}) {
 
 try {
   await page.goto(BASE);
+  const goApp = page.getByRole('link', { name: /go to app/i }).first();
+  if (await goApp.count()) await Promise.all([page.waitForURL(/\/app/), goApp.click()]);
   await page.getByRole('button', { name: 'Create my passkey with Face ID' }).click();
   await page.getByRole('button', { name: /^Fund \$/ }).waitFor();
 

@@ -31,15 +31,6 @@ const CHIP: Record<string, string> = {
   Resolved: 'bg-zinc-200 text-zinc-800 dark:bg-white/15 dark:text-zinc-200',
 };
 
-const STATUS_HINT: Record<string, string> = {
-  Funded: 'Locked safely — waiting for code submission',
-  AuditPassed: 'AI passed — waiting for your Face ID release',
-  Released: 'Completed — freelancer paid out',
-  Disputed: 'Paused for neutral arbiter split',
-  Refunded: 'Returned to client after deadline',
-  Resolved: 'Split settled between client & freelancer',
-};
-
 type StepState = 'done' | 'active' | 'pending';
 function LifecycleStepper({ status, auditCount }: { status: number; auditCount: number }) {
   const steps: { label: string; state: StepState; tone: string }[] =
@@ -214,11 +205,7 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
         </div>
       </div>
 
-      <p className="mb-3 text-xs text-zinc-600 dark:text-zinc-400">
-        Live history on-chain. Escrows you created show <b>Release</b> or <b>Dispute</b> buttons right inside the card.
-      </p>
-
-      {!deployed && <p className="text-sm text-zinc-600 dark:text-zinc-400">The ledger appears once the escrow contract is deployed on Fuji.</p>}
+      {!deployed && <p className="text-sm text-zinc-600 dark:text-zinc-400">No contract deployed.</p>}
       {err && (
         <p role="alert" aria-live="polite" className="text-sm text-red-600 dark:text-red-400">
           {err}
@@ -281,12 +268,10 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
                 <span className="ml-auto shrink-0 font-mono text-sm font-bold tabular-nums text-zinc-900 dark:text-white">{fmtUsd(r.principal)}</span>
               </div>
 
-              {STATUS_HINT[st] && <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{STATUS_HINT[st]}</div>}
-
               {(pinned || !r.yieldOn || mine) && (
                 <div className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs">
-                  {pinned && <span className="font-semibold text-emerald-700 dark:text-emerald-300">pre-seeded · yield showcase</span>}
-                  {!r.yieldOn && <span className="text-zinc-600 dark:text-zinc-400">Shariah mode</span>}
+                  {pinned && <span className="font-semibold text-emerald-700 dark:text-emerald-300">pre-seeded</span>}
+                  {!r.yieldOn && <span className="text-zinc-600 dark:text-zinc-400">shariah</span>}
                   {mine && <span className="font-medium text-emerald-700 dark:text-emerald-400">your passkey</span>}
                 </div>
               )}

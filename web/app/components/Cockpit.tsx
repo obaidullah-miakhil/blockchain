@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { loadVault, saveVault, type Vault } from '../../lib/client';
 import { AppShell } from './AppShell';
 import { EscrowFlow } from './EscrowFlow';
-import { JudgeGuide } from './JudgeGuide';
 import { Ledger } from './Ledger';
 import { OpsPanel } from './OpsPanel';
 import { Savings } from './Savings';
@@ -17,7 +16,7 @@ const DOCK_ITEMS: { id: MobilePane; label: string }[] = [
   { id: 'compare', label: 'Savings' },
 ];
 
-/** Adaptive settlement cockpit: 3-column bento on desktop and mobile-first flow dock on phones. */
+/** Clean interactive workspace: fee calculator, biometric settlement flow, and live escrow ledger. */
 export function Cockpit() {
   const [vault, setVaultState] = useState<Vault | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -25,7 +24,6 @@ export function Cockpit() {
   const { mobilePane, setMobilePane } = useViewport();
 
   useEffect(() => {
-    // localStorage is only available in the browser, after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVaultState(loadVault());
     setLoaded(true);
@@ -43,15 +41,12 @@ export function Cockpit() {
   return (
     <AppShell refreshKey={refreshKey} showMetrics={true} hasMobileDock={true}>
       <OpsPanel />
-      <JudgeGuide />
 
       <main className="mx-auto grid w-full max-w-7xl flex-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
-        {/* Desktop left / Mobile bottom: fee comparison & unit economics studio */}
         <div className={`order-3 md:col-span-2 xl:col-span-1 xl:order-1 ${showCompare ? 'block' : 'hidden md:block'}`}>
           <Savings />
         </div>
 
-        {/* Desktop center / Mobile top priority: biometric settlement engine */}
         <div className={`order-1 xl:order-2 ${showSettle ? 'block' : 'hidden md:block'}`}>
           {loaded ? (
             <EscrowFlow
@@ -76,16 +71,14 @@ export function Cockpit() {
           )}
         </div>
 
-        {/* Desktop right / Mobile second: live escrow feed & Face ID actions */}
         <div className={`order-2 xl:order-3 ${showLedger ? 'block' : 'hidden md:block'}`}>
           <Ledger vault={vault} refreshKey={refreshKey} onChange={() => setRefreshKey((k) => k + 1)} />
         </div>
       </main>
 
-      {/* Thumb-friendly floating mobile bottom workspace dock */}
       <nav
         aria-label="Mobile workspace switcher"
-        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-2xl border border-zinc-200/90 bg-white/90 p-1.5 shadow-lg shadow-zinc-900/10 backdrop-blur-xl md:hidden dark:border-white/15 dark:bg-[#0d1513]/92 dark:shadow-black/40"
+        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-2xl border border-zinc-200/90 bg-white/92 p-1.5 shadow-lg shadow-zinc-900/10 backdrop-blur-xl md:hidden dark:border-white/15 dark:bg-[#0d1513]/92 dark:shadow-black/40"
         style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         {DOCK_ITEMS.map((item) => {

@@ -17,21 +17,20 @@ export default function Compliance() {
         <div className="rounded-2xl border border-zinc-200/90 bg-white/95 p-6 shadow-xs dark:border-white/10 dark:bg-[#0e1513]/95">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
-              href="/"
+              href="/app"
               className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.05] dark:text-emerald-300 dark:hover:bg-white/10"
             >
-              ← Back to PactFlow PK
+              ← Back to App
             </Link>
             <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200">
-              Avalanche Fuji Testnet Only
+              Fuji Testnet
             </span>
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">Compliance one-pager</h1>
-          <p className="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">Last updated November 27, 2026</p>
-          <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-50/70 p-3.5 text-xs leading-relaxed text-zinc-800 dark:border-emerald-400/20 dark:bg-emerald-950/25 dark:text-zinc-200">
-            <b className="text-emerald-800 dark:text-emerald-300">In plain English:</b> Only practice play-money (<code className="font-mono">tUSDC</code>) runs today on testnet. Neither PactFlow nor the AI can redirect funds, large payouts require your Face ID tap, and live rupee payouts launch only through PVARA-licensed partners.
-          </div>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-white">Compliance</h1>
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
+            Testnet only today (<code className="font-mono">tUSDC</code>). Production currency conversion operates solely through PVARA-licensed partners.
+          </p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">

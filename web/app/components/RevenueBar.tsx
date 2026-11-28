@@ -11,7 +11,8 @@ import { useViewport } from './ViewportProvider';
 type Counters = { gmv: bigint; revenue: bigint; audits: bigint; block: bigint };
 
 const NAV_LINKS = [
-  { href: '/', label: 'App Home' },
+  { href: '/', label: 'Overview' },
+  { href: '/app', label: 'App' },
   { href: '/compliance', label: 'Compliance' },
   { href: '/lab', label: 'Passkey Lab' },
 ] as const;
@@ -48,12 +49,12 @@ function useCountUp(target: bigint | null, durationMs = 350): bigint | null {
   return val;
 }
 
-function TelemetryTile({ label, hint, value, flash, accent = false }: { label: string; hint?: string; value: string; flash: boolean; accent?: boolean }) {
+function TelemetryTile({ label, value, flash, accent = false }: { label: string; value: string; flash: boolean; accent?: boolean }) {
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl border px-3.5 py-2 transition-all duration-500 ${
+      className={`rounded-xl border px-3.5 py-2 transition-all duration-500 ${
         flash
-          ? 'border-emerald-500/60 bg-emerald-500/12 shadow-sm shadow-emerald-500/10 dark:border-emerald-400/60 dark:bg-emerald-400/15'
+          ? 'border-emerald-500/60 bg-emerald-500/12 dark:border-emerald-400/60 dark:bg-emerald-400/15'
           : accent
             ? 'border-emerald-500/25 bg-emerald-50/70 dark:border-emerald-400/20 dark:bg-emerald-950/30'
             : 'border-zinc-200/80 bg-white/80 dark:border-white/10 dark:bg-white/[0.04]'
@@ -63,16 +64,15 @@ function TelemetryTile({ label, hint, value, flash, accent = false }: { label: s
         <span className="text-xs font-medium uppercase tracking-wider text-zinc-600 dark:text-zinc-400">{label}</span>
         {flash && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />}
       </div>
-      <div className="mt-0.5 whitespace-nowrap font-mono text-base font-bold tabular-nums text-zinc-900 sm:text-xl dark:text-white">
+      <div className="mt-0.5 whitespace-nowrap font-mono text-base font-bold tabular-nums text-zinc-900 sm:text-lg dark:text-white">
         {value}
       </div>
-      {hint && <div className="mt-0.5 hidden text-xs text-zinc-500 sm:block dark:text-zinc-400">{hint}</div>}
     </div>
   );
 }
 
-/** Global frosted navigation bar and live Avalanche Fuji contract telemetry strip. */
-export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?: number; showMetrics?: boolean }) {
+/** Global navigation header with top-right Go to App CTA, PDF manual link, and live app telemetry. */
+export function RevenueBar({ refreshKey = 0, showMetrics = false }: { refreshKey?: number; showMetrics?: boolean }) {
   const pathname = usePathname();
   const { isMobile } = useViewport();
   const [c, setC] = useState<Counters | null>(null);
@@ -127,13 +127,16 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
     };
   }, [refreshKey, showMetrics]);
 
+  // Keep a single <header> in the DOM when Next.js caches hidden routes via Activity mode.
+  const Shell: 'header' | 'div' = showMetrics ? 'header' : 'div';
+
   return (
-    <header className="relative z-30 border-b border-zinc-200/80 bg-white/88 text-zinc-900 backdrop-blur-xl md:sticky md:top-0 dark:border-white/10 dark:bg-[#090f0d]/88 dark:text-zinc-100">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-2.5 sm:gap-3 sm:py-3">
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+    <Shell className="relative z-30 border-b border-zinc-200/80 bg-white/88 text-zinc-900 backdrop-blur-xl md:sticky md:top-0 dark:border-white/10 dark:bg-[#090f0d]/88 dark:text-zinc-100">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-2.5 sm:py-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-xl focus-visible:outline-emerald-500">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-sm shadow-emerald-600/20 ring-1 ring-emerald-400/30"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-sm shadow-emerald-600/20"
               aria-hidden="true"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
@@ -141,15 +144,7 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
                 <path d="M9.5 12l1.75 1.75L15 10" />
               </svg>
             </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-bold leading-none tracking-tight sm:text-xl">PactFlow PK</span>
-                <span className="hidden rounded-full bg-emerald-500/12 px-2 py-0.5 text-xs font-semibold text-emerald-700 sm:inline-block dark:bg-emerald-400/15 dark:text-emerald-300">
-                  Fuji
-                </span>
-              </div>
-              <div className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">AI-verified milestone escrow</div>
-            </div>
+            <span className="text-lg font-bold tracking-tight sm:text-xl">PactFlow PK</span>
           </Link>
 
           <nav aria-label="Primary pages" className="hidden items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/80 p-1 md:flex dark:border-white/10 dark:bg-white/[0.04]">
@@ -170,6 +165,14 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
                 </Link>
               );
             })}
+            <a
+              href="/PactFlowPK_Project_Manual.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg px-3 py-1 text-xs font-semibold text-zinc-600 transition-all hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
+            >
+              Manual
+            </a>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -187,27 +190,27 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
                   }`}
                 />
                 {err ? (
-                  <span>RPC unreachable</span>
+                  <span>Offline</span>
                 ) : (
                   <span className="whitespace-nowrap">
-                    <span className="hidden sm:inline">Live on Avalanche Fuji</span>
-                    <span className="sm:hidden">Fuji</span>
-                    {c && (
-                      <>
-                        {' · '}
-                        <span className="font-mono tabular-nums">#{c.block.toString()}</span>
-                      </>
-                    )}
+                    Fuji{c && <> · <span className="font-mono tabular-nums">#{c.block.toString()}</span></>}
                   </span>
                 )}
               </a>
             )}
             <ThemeToggle compact={isMobile} />
+            {pathname !== '/app' && (
+              <Link
+                href="/app"
+                className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+              >
+                Go to App
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* Mobile page links strip so navigation stays 1-tap reachable on narrow screens */}
-        <nav aria-label="Mobile page navigation" className="grid grid-cols-3 gap-1.5 md:hidden">
+        <nav aria-label="Mobile page navigation" className="grid grid-cols-4 gap-1.5 md:hidden">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.href;
             return (
@@ -227,28 +230,27 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
           })}
         </nav>
 
-        {showMetrics && (
-          deployed ? (
+        {showMetrics &&
+          (deployed ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
               <div className="col-span-2 sm:col-span-1">
-                <TelemetryTile label="Total settled (GMV)" hint="Paid out across all milestones" value={gmvShown !== null ? fmtUsd(gmvShown) : '…'} flash={!!changed.gmv} accent />
+                <TelemetryTile label="Total settled" value={gmvShown !== null ? fmtUsd(gmvShown) : '…'} flash={!!changed.gmv} accent />
               </div>
-              <TelemetryTile label="Protocol revenue" hint="0.75% fee + audits + float yield" value={revShown !== null ? fmtUsd(revShown, 6) : '…'} flash={!!changed.revenue} />
-              <TelemetryTile label="AI audit fees" hint="$0.50 per PR check" value={auditShown !== null ? fmtUsd(auditShown) : '…'} flash={!!changed.audits} />
+              <TelemetryTile label="Protocol revenue" value={revShown !== null ? fmtUsd(revShown, 6) : '…'} flash={!!changed.revenue} />
+              <TelemetryTile label="AI audit fees" value={auditShown !== null ? fmtUsd(auditShown) : '…'} flash={!!changed.audits} />
             </div>
           ) : (
             <div className="rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
-              Contracts not deployed yet — run <code className="font-mono">bash scripts/local-chain.sh</code> for local testing.
+              Test contracts offline. Run <code className="font-mono">bash scripts/local-chain.sh</code>.
             </div>
-          )
-        )}
+          ))}
 
         {err && (
           <span className="sr-only" role="alert" aria-live="polite">
-            Avalanche Fuji RPC unreachable
+            RPC unreachable
           </span>
         )}
       </div>
-    </header>
+    </Shell>
   );
 }

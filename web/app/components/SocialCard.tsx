@@ -94,8 +94,8 @@ export function SocialCard() {
 
       <div style={{ display: 'flex', alignItems: 'center' }}>
         {[
-          { label: '0.75% fee + $0.50 AI audit', sub: 'vs 10–25% legacy take-rate' },
-          { label: '0 gas · Face ID passkeys', sub: 'on-chain RIP-7212 WebAuthn' },
+          { label: '0.75% fee + $0.50 AI audit', sub: 'vs 3.5–25% traditional rails' },
+          { label: '0 gas · Face ID passkeys', sub: 'hardware device sign-in' },
           { label: 'PVARA & Shariah mode', sub: 'optional 0% yield escrow' },
         ].map((item, i) => (
           <div
