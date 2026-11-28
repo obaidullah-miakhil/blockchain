@@ -1,3 +1,5 @@
+import { BRAND_LOGO_DATA_URI } from '../../lib/brand-logo';
+
 /** Shared 1200x630 Satori layout for OpenGraph and Twitter social preview cards. */
 export function SocialCard() {
   return (
@@ -16,34 +18,14 @@ export function SocialCard() {
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <div
-            style={{
-              width: 52,
-              height: 52,
-              borderRadius: 14,
-              background: '#059669',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginRight: 16,
-            }}
-          >
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 3l7 3v5c0 4.9-3 8.9-7 10-4-1.1-7-5.1-7-10V6l7-3z"
-                stroke="#ffffff"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9 12.2l2 2 4-4.2"
-                stroke="#ffffff"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={BRAND_LOGO_DATA_URI}
+            width={54}
+            height={54}
+            alt=""
+            style={{ width: 54, height: 54, borderRadius: 14, marginRight: 16 }}
+          />
           <span style={{ fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em' }}>
             PactFlow PK
           </span>

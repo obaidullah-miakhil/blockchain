@@ -56,4 +56,4 @@ cd web && npm i && npm run dev         # http://localhost:3000 (labelled mock au
 node web/scripts/golden-path.mjs       # browser E2E of the golden path → 15 passed, 0 failed
 ```
 
-Documentation: [Submission Dossier (PDF)](docs/PactFlowPK_Final_Submission.pdf) · [Project Manual (PDF)](docs/PactFlowPK_Project_Manual.pdf) · [Pitch Kit](docs/pitch.md).
+Documentation: [Submission Dossier (PDF)](docs/PactFlowPK_Final_Submission.pdf) · [Project Manual (PDF)](docs/PactFlowPK_Project_Manual.pdf) · [Final Payment Dossier (PDF)](docs/PactFlowPK_Payment_Receipt.pdf) · [Brand Logo](docs/logo.png) · [Pitch Kit](docs/pitch.md).

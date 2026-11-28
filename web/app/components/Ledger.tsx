@@ -3,21 +3,14 @@
 import { useEffect, useState } from 'react';
 import { escrowAbi } from '../../lib/abi';
 import { deployed, ESCROW, fmtUsd, pc, short, snowtrace, STATUS, type Vault } from '../../lib/client';
+import { downloadPaymentReceiptPdf, type ReceiptRow } from '../../lib/payment-pdf';
 import { PasskeyAction } from './PasskeyAction';
 
 const PRESEED = process.env.NEXT_PUBLIC_PRESEED_ESCROW_ID;
 const MAX_ROWS = 40;
 
-type Row = {
-  id: bigint;
-  status: number;
-  principal: bigint;
-  deadline: bigint;
-  yieldOn: boolean;
-  auditCount: number;
+type Row = ReceiptRow & {
   accrued: bigint;
-  clientKeyX: string;
-  freelancer: string;
 };
 
 type Filter = 'all' | 'open' | 'settled' | 'mine';
@@ -96,21 +89,29 @@ async function loadRows(): Promise<Row[]> {
     const e = res[i * 2] as {
       status: number;
       principal: bigint;
+      createdAt: bigint;
       deadline: bigint;
       yieldOn: boolean;
       auditCount: number;
       clientKeyX: string;
       freelancer: string;
+      refundTo: string;
+      specSha256: string;
+      deliverableSha256: string;
     };
     return {
       id,
       status: e.status,
       principal: e.principal,
+      createdAt: e.createdAt,
       deadline: e.deadline,
       yieldOn: e.yieldOn,
       auditCount: e.auditCount,
       clientKeyX: e.clientKeyX,
       freelancer: e.freelancer,
+      refundTo: e.refundTo,
+      specSha256: e.specSha256,
+      deliverableSha256: e.deliverableSha256,
       accrued: res[i * 2 + 1] as bigint,
     };
   });
@@ -123,7 +124,8 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
   const [bump, setBump] = useState(0);
   const [now, setNow] = useState(0n);
   const [filter, setFilter] = useState<Filter>('all');
-  const [done, setDone] = useState<Record<string, { action: string; explorer: string; seconds: number }>>({});
+  const [done, setDone] = useState<Record<string, { action: string; hash?: string; explorer: string; seconds: number }>>({});
+  const [pdfBusyId, setPdfBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!deployed) return;
@@ -146,11 +148,23 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
     };
   }, [refreshKey, bump]);
 
-  const confirmed = (id: bigint, action: string, x: { explorer: string; seconds: number }) => {
+  const confirmed = (id: bigint, action: string, x: { hash: string; explorer: string; seconds: number }) => {
     setDone((d) => ({ ...d, [id.toString()]: { action, ...x } }));
     setBump((b) => b + 1);
     onChange?.();
   };
+
+  async function onDownloadPdf(row: Row) {
+    const key = row.id.toString();
+    setPdfBusyId(key);
+    try {
+      await downloadPaymentReceiptPdf(row, done[key]?.hash);
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setPdfBusyId((cur) => (cur === key ? null : cur));
+    }
+  }
 
   const sorted = rows
     ? [...rows].sort((a, b) => (PRESEED && a.id === BigInt(PRESEED) ? -1 : PRESEED && b.id === BigInt(PRESEED) ? 1 : 0))
@@ -311,6 +325,19 @@ export function Ledger({ vault, refreshKey, onChange }: { vault: Vault | null; r
                   {st === 'Funded' && now > 0n && now >= r.deadline && (
                     <PasskeyAction compact action="refund" id={r.id} credentialId={vault!.credentialId} onDone={(x) => confirmed(r.id, 'refund', x)} />
                   )}
+                </div>
+              )}
+
+              {(st === 'Released' || st === 'Resolved' || st === 'Refunded') && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void onDownloadPdf(r)}
+                    disabled={pdfBusyId === r.id.toString()}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-500/15 disabled:cursor-not-allowed disabled:opacity-60 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-200 dark:hover:bg-emerald-400/20"
+                  >
+                    {pdfBusyId === r.id.toString() ? 'Generating Payment PDF…' : 'Download Payment PDF'}
+                  </button>
                 </div>
               )}
             </li>

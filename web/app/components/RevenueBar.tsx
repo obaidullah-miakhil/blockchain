@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -135,15 +136,14 @@ export function RevenueBar({ refreshKey = 0, showMetrics = false }: { refreshKey
       <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-2.5 sm:py-3">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link href="/" className="mr-auto flex items-center gap-2.5 rounded-xl focus-visible:outline-emerald-500">
-            <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-sm shadow-emerald-600/20"
-              aria-hidden="true"
-            >
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3l7 3v5c0 4.97-3.05 9.18-7 10.5C8.05 20.18 5 15.97 5 11V6l7-3z" />
-                <path d="M9.5 12l1.75 1.75L15 10" />
-              </svg>
-            </span>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={36}
+              height={36}
+              unoptimized
+              className="h-9 w-9 shrink-0 rounded-xl shadow-sm shadow-emerald-600/20"
+            />
             <span className="text-lg font-bold tracking-tight sm:text-xl">PactFlow PK</span>
           </Link>
 
