@@ -1,13 +1,12 @@
 # PactFlow PK — AI-verified milestone escrow for Pakistan's freelancers & IT exporters (Avalanche Fuji)
 
-**Live:** https://pactflow-pk.vercel.app · **Video:** TBD · **Contracts (verified on Fuji):** PactFlowEscrow [`0x7CE97e01159C024b1671603513C33497C900A2Ff`](https://testnet.snowtrace.io/address/0x7CE97e01159C024b1671603513C33497C900A2Ff) · tUSDC [`0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55`](https://testnet.snowtrace.io/address/0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55)
+**Live:** https://pactflow-pk.vercel.app · **App:** [`/app`](https://pactflow-pk.vercel.app/app) · **Project Manual:** [PDF](https://pactflow-pk.vercel.app/PactFlowPK_Project_Manual.pdf) · **Video:** TBD · **Contracts (verified on Fuji):** PactFlowEscrow [`0x7CE97e01159C024b1671603513C33497C900A2Ff`](https://testnet.snowtrace.io/address/0x7CE97e01159C024b1671603513C33497C900A2Ff) · tUSDC [`0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55`](https://testnet.snowtrace.io/address/0x7fD225Bdb4862666849493b0d4fbAB7f51CFfE55)
 
-Built at Avalanche Team1 × GDGoC GIKI BASECAMP 2026 (Nov 27–28, 2026, PKT). Full build plan: [docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf](docs/PactFlowPK_BASECAMP2026_Build_Playbook.pdf).
+Built at Avalanche Team1 × GDGoC GIKI BASECAMP 2026 (Nov 27–28, 2026, PKT). Submission dossier: [docs/PactFlowPK_Final_Submission.pdf](docs/PactFlowPK_Final_Submission.pdf).
 
 ## Try it in 90 seconds (no wallet, no AVAX): create escrow → audit PR #1 → release with Face ID → try PR #3
 
-Open https://pactflow-pk.vercel.app (or scan the QR code in its footer) and follow the "Try it in 90 seconds" guide at the top.
-The Freelancer tab has one-click buttons for the three demo PRs. Status: `/api/health` · pre-warm panel: `/?ops=1` · [Compliance](https://pactflow-pk.vercel.app/compliance) · [Pitch kit](docs/pitch.md)
+Open https://pactflow-pk.vercel.app (or `/app`) to enrol a passkey, fund a milestone, and test the three demo PR buttons in the Freelancer view. Links: `/api/health` · pre-warm panel `/?ops=1` · [Project Manual PDF](docs/PactFlowPK_Project_Manual.pdf) · [Compliance](https://pactflow-pk.vercel.app/compliance) · [Pitch kit](docs/pitch.md)
 
 ## Unit economics: $39.73 per $5k escrow (0.75% + $0.50 audit + 20% float yield), 99.92% gross margin
 
@@ -57,6 +56,4 @@ cd web && npm i && npm run dev         # http://localhost:3000 (labelled mock au
 node web/scripts/golden-path.mjs       # browser E2E of the golden path → 15 passed, 0 failed
 ```
 
-Status and runbook: [docs/HANDOVER.md](docs/HANDOVER.md).
-
-## Built with Google Gemini (AI auditor) · Avalanche ACP-204 secp256r1 · OpenZeppelin WebAuthn
+Documentation: [Submission Dossier (PDF)](docs/PactFlowPK_Final_Submission.pdf) · [Project Manual (PDF)](docs/PactFlowPK_Project_Manual.pdf) · [Pitch Kit](docs/pitch.md).
