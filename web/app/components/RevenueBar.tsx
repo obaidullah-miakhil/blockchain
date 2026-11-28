@@ -11,7 +11,7 @@ import { useViewport } from './ViewportProvider';
 type Counters = { gmv: bigint; revenue: bigint; audits: bigint; block: bigint };
 
 const NAV_LINKS = [
-  { href: '/', label: 'Cockpit' },
+  { href: '/', label: 'App Home' },
   { href: '/compliance', label: 'Compliance' },
   { href: '/lab', label: 'Passkey Lab' },
 ] as const;
@@ -48,10 +48,10 @@ function useCountUp(target: bigint | null, durationMs = 350): bigint | null {
   return val;
 }
 
-function TelemetryTile({ label, value, flash, accent = false }: { label: string; value: string; flash: boolean; accent?: boolean }) {
+function TelemetryTile({ label, hint, value, flash, accent = false }: { label: string; hint?: string; value: string; flash: boolean; accent?: boolean }) {
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl border px-3.5 py-2.5 transition-all duration-500 ${
+      className={`group relative overflow-hidden rounded-2xl border px-3.5 py-2 transition-all duration-500 ${
         flash
           ? 'border-emerald-500/60 bg-emerald-500/12 shadow-sm shadow-emerald-500/10 dark:border-emerald-400/60 dark:bg-emerald-400/15'
           : accent
@@ -66,6 +66,7 @@ function TelemetryTile({ label, value, flash, accent = false }: { label: string;
       <div className="mt-0.5 whitespace-nowrap font-mono text-base font-bold tabular-nums text-zinc-900 sm:text-xl dark:text-white">
         {value}
       </div>
+      {hint && <div className="mt-0.5 hidden text-xs text-zinc-500 sm:block dark:text-zinc-400">{hint}</div>}
     </div>
   );
 }
@@ -230,10 +231,10 @@ export function RevenueBar({ refreshKey = 0, showMetrics = true }: { refreshKey?
           deployed ? (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
               <div className="col-span-2 sm:col-span-1">
-                <TelemetryTile label="GMV settled" value={gmvShown !== null ? fmtUsd(gmvShown) : '…'} flash={!!changed.gmv} accent />
+                <TelemetryTile label="Total settled (GMV)" hint="Paid out across all milestones" value={gmvShown !== null ? fmtUsd(gmvShown) : '…'} flash={!!changed.gmv} accent />
               </div>
-              <TelemetryTile label="Protocol revenue" value={revShown !== null ? fmtUsd(revShown, 6) : '…'} flash={!!changed.revenue} />
-              <TelemetryTile label="AI audit fees" value={auditShown !== null ? fmtUsd(auditShown) : '…'} flash={!!changed.audits} />
+              <TelemetryTile label="Protocol revenue" hint="0.75% fee + audits + float yield" value={revShown !== null ? fmtUsd(revShown, 6) : '…'} flash={!!changed.revenue} />
+              <TelemetryTile label="AI audit fees" hint="$0.50 per PR check" value={auditShown !== null ? fmtUsd(auditShown) : '…'} flash={!!changed.audits} />
             </div>
           ) : (
             <div className="rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">

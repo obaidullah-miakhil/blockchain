@@ -59,6 +59,9 @@ export default function Lab() {
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             Host: <code className="font-mono">{host}</code>. Passkeys are bound to this hostname — enrol on the production domain.
           </p>
+          <div className="mt-4 rounded-xl border border-emerald-500/20 bg-emerald-50/70 p-3.5 text-xs leading-relaxed text-zinc-800 dark:border-emerald-400/20 dark:bg-emerald-950/25 dark:text-zinc-200">
+            <b className="text-emerald-800 dark:text-emerald-300">Optional developer check:</b> Test how your Face ID / Touch ID creates cryptographic signatures locally. No real transaction or money moves on this page.
+          </div>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">

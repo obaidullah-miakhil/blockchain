@@ -50,6 +50,9 @@ export function Savings() {
             Save {money(saveVsPayoneer)} (−{savePct}%)
           </span>
         </div>
+        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+          Slide to your project size to see how much extra money stays with the freelancer vs traditional platforms.
+        </p>
 
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
           <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-zinc-900 dark:text-white">{money(amount)}</span>
@@ -166,7 +169,9 @@ export function Savings() {
         <div className="mt-1.5 font-mono text-3xl font-bold tracking-tight tabular-nums text-emerald-700 dark:text-emerald-300">
           {money(ue.revenue)}
         </div>
-        <div className="text-xs text-zinc-600 dark:text-zinc-400">protocol revenue at {ue.grossMarginPct}% gross margin (14-day hold, 1 audit)</div>
+        <div className="text-xs text-zinc-600 dark:text-zinc-400">
+          protocol revenue at {ue.grossMarginPct}% gross margin (14-day hold, 1 audit) — how fees stay at 0.75% instead of 10–25%.
+        </div>
 
         <div className="mt-3 flex h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/10" aria-hidden="true">
           <div className="bg-emerald-600 transition-all duration-300" style={{ width: `${feeShare}%` }} />

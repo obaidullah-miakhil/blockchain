@@ -35,9 +35,9 @@ const DEMO_PRS = [
 ] as const;
 
 const AMOUNT_PRESETS = [
-  { value: 200, hint: 'Auto' },
-  { value: 1000, hint: 'Face ID' },
-  { value: 5000, hint: 'Agency' },
+  { value: 200, hint: 'Auto-pays' },
+  { value: 1000, hint: 'Face ID check' },
+  { value: 5000, hint: 'Showcase' },
 ] as const;
 
 const prLink = (n: number) => `https://github.com/obaidullah-miakhil/pactflow-demo-client/pull/${n}`;
@@ -285,18 +285,33 @@ function ClientTab({
               </svg>
             </span>
             <div>
-              <div className="text-sm font-semibold text-zinc-900 dark:text-white">Device-bound Face ID / Touch ID passkey</div>
+              <div className="text-sm font-semibold text-zinc-900 dark:text-white">Step 1: Sign in with your face or fingerprint</div>
               <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-                No wallet, no seed phrase, no gas. Your secp256r1 key is hardware-backed on this device and verified directly by Avalanche ACP-204.
+                No crypto wallet, no password, and no gas fees. Tap below so your phone or laptop creates a secure passkey inside this device.
               </p>
             </div>
           </div>
         </div>
 
-        <input className={input} value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Passkey name" />
+        <div>
+          <label htmlFor="passkey-device-label" className="mb-1 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            Device name (optional)
+          </label>
+          <input
+            id="passkey-device-label"
+            className={input}
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="e.g. My MacBook or iPhone"
+            aria-label="Passkey name"
+          />
+        </div>
         <button type="button" className={primary} onClick={enrol} disabled={!!busy}>
           {busy ?? 'Create my passkey with Face ID'}
         </button>
+        <p className="text-center text-xs text-zinc-500 dark:text-zinc-400">
+          Secured hardware passkey (secp256r1) verified on Avalanche ACP-204.
+        </p>
         <ErrorLine e={err} />
       </div>
     );
@@ -304,11 +319,8 @@ function ClientTab({
 
   return (
     <div className="pf-enter flex flex-col gap-3.5">
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-xs dark:border-white/10 dark:bg-white/[0.04]">
-        <span className="flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-200">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-          Passkey active on this device
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/20 bg-emerald-50/50 px-3 py-2 text-xs dark:border-emerald-400/15 dark:bg-emerald-950/20">
+        <span className="font-semibold text-emerald-800 dark:text-emerald-300">Step 2: Lock free test money safely</span>
         <button
           type="button"
           className="cursor-pointer text-xs font-medium text-zinc-600 underline hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
@@ -319,9 +331,12 @@ function ClientTab({
       </div>
 
       <div>
-        <label htmlFor="client-spec" className="mb-1 block text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+        <label htmlFor="client-spec" className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
           Milestone spec (acceptance criteria the AI audits against)
         </label>
+        <p className="mb-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+          The AI checks the developer’s code strictly against every requirement below.
+        </p>
         <textarea id="client-spec" className={`${input} h-32 font-mono text-xs leading-relaxed`} value={spec} onChange={(e) => setSpec(e.target.value)} />
       </div>
 
@@ -353,15 +368,18 @@ function ClientTab({
         </label>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-3 py-2.5 text-sm text-zinc-800 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-200">
-        <input type="checkbox" checked={shariah} onChange={(e) => setShariah(e.target.checked)} className="h-4 w-4 accent-emerald-600" />
-        <span>Shariah mode (no yield on the escrowed funds)</span>
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-3 py-2.5 text-sm text-zinc-800 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-200">
+        <input type="checkbox" checked={shariah} onChange={(e) => setShariah(e.target.checked)} className="mt-0.5 h-4 w-4 accent-emerald-600" />
+        <span>
+          <span className="block font-medium">Shariah mode (no yield on the escrowed funds)</span>
+          <span className="block text-xs text-zinc-500 dark:text-zinc-400">Turns off interest/yield accrual while funds wait in escrow.</span>
+        </span>
       </label>
 
       <div className="rounded-xl border border-zinc-200/70 bg-zinc-50/70 px-3 py-2 text-xs text-zinc-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-300">
         {amount >= 1000
-          ? 'At $1,000 or more, you confirm the release with Face ID even after the AI passes the work.'
-          : 'Under $1,000, an AI pass releases the payment automatically.'}
+          ? 'Extra safety check: At $1,000 or more, you confirm the release with Face ID even after the AI passes the work.'
+          : 'Fast payout: Under $1,000, an AI pass releases the payment automatically.'}
       </div>
 
       <button type="button" className={primary} onClick={create} disabled={!!busy || !deployed}>
@@ -442,6 +460,10 @@ function FreelancerTab({
 
   return (
     <div className="pf-enter flex flex-col gap-3.5">
+      <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-400/15 dark:bg-emerald-950/20 dark:text-emerald-300">
+        Step 3: Pick a 1-click sample PR below (or paste any GitHub PR link) to let the AI check the work.
+      </div>
+
       <div className="grid grid-cols-[5.75rem_minmax(0,1fr)] gap-3">
         <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
           Escrow #
@@ -458,21 +480,26 @@ function FreelancerTab({
         </label>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" aria-label="Demo pull requests">
-        {DEMO_PRS.map((p) => (
-          <button
-            key={p.n}
-            type="button"
-            onClick={() => setPrUrl(prLink(p.n))}
-            className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
-              prUrl === prLink(p.n)
-                ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-200'
-                : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300'
-            }`}
-          >
-            {p.label}
-          </button>
-        ))}
+      <div>
+        <div className="flex flex-wrap gap-1.5" aria-label="Demo pull requests">
+          {DEMO_PRS.map((p) => (
+            <button
+              key={p.n}
+              type="button"
+              onClick={() => setPrUrl(prLink(p.n))}
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
+                prUrl === prLink(p.n)
+                  ? 'border-emerald-600 bg-emerald-50 text-emerald-800 dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-200'
+                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+          Tip: Try <b>PR #3</b> to watch the AI catch a sneaky hidden instruction.
+        </p>
       </div>
 
       <details className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 px-3 py-2 text-xs text-zinc-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-zinc-400">
@@ -530,10 +557,10 @@ export function EscrowFlow({
 
   const stage = !vault ? 1 : tab === 'client' && !escrowId ? 2 : tab === 'freelancer' ? 3 : 2;
   const pipeline = [
-    { n: 1, short: 'Key', full: 'Passkey' },
-    { n: 2, short: 'Fund', full: 'Fund' },
-    { n: 3, short: 'Audit', full: 'AI Audit' },
-    { n: 4, short: 'Settle', full: 'Settle' },
+    { n: 1, short: 'Sign in', full: 'Sign in' },
+    { n: 2, short: 'Lock', full: 'Lock funds' },
+    { n: 3, short: 'Check', full: 'AI check' },
+    { n: 4, short: 'Pay', full: 'Get paid' },
   ];
 
   return (
@@ -562,7 +589,12 @@ export function EscrowFlow({
         ))}
       </div>
 
-      <div role="group" aria-label="Role view" className="grid grid-cols-2 rounded-xl border border-zinc-200/80 bg-zinc-100/85 p-1 text-sm font-semibold dark:border-white/10 dark:bg-white/[0.04]">
+      <div>
+        <div className="mb-1.5 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <span>Choose your role:</span>
+          <span>Hiring = Client · Delivering = Freelancer</span>
+        </div>
+        <div role="group" aria-label="Role view" className="grid grid-cols-2 rounded-xl border border-zinc-200/80 bg-zinc-100/85 p-1 text-sm font-semibold dark:border-white/10 dark:bg-white/[0.04]">
         {(['client', 'freelancer'] as const).map((t) => (
           <button
             key={t}
@@ -586,6 +618,7 @@ export function EscrowFlow({
             {t}
           </button>
         ))}
+        </div>
       </div>
 
       {tab === 'client' ? (
